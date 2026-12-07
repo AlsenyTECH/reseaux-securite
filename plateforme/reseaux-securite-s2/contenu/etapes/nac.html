@@ -1,0 +1,161 @@
+<p class="objectif">Expliquer ce qui se passe entre le moment où le câble est branché et celui où la machine obtient une adresse.</p>
+
+<p>Vous branchez un câble dans une prise murale de l'université. Trente secondes plus tard vous avez une adresse IP et vous êtes sur le réseau. <strong>Qui a vérifié que vous en aviez le droit ?</strong></p>
+
+<h3>Ce que fait un NAC</h3>
+<p>Le contrôle d'admission au réseau décide de trois choses :</p>
+<ul>
+<li><strong>Admettre ou refuser</strong> la machine.</li>
+<li><strong>La placer dans le bon VLAN</strong> selon qui s'authentifie. Le même port physique peut mener au réseau des professeurs ou à celui des étudiants.</li>
+<li><strong>Vérifier son état de santé</strong> — antivirus, correctifs — et la renvoyer en quarantaine si besoin.</li>
+</ul>
+
+<h3>802.1X : les trois rôles</h3>
+<p>L'erreur classique est de croire que le switch décide. Il ne décide rien : il relaie.</p>
+<div class="table-wrap"><table>
+<tr><th style="width:168px">Rôle</th><th style="width:150px">Qui le tient</th><th>Ce qu'il fait</th></tr>
+<tr><td><strong>Demandeur</strong><br><span style="font-size:.86rem;color:var(--muted)">supplicant</span></td><td>Le poste</td><td>Fournit l'identité et la preuve.</td></tr>
+<tr><td><strong>Contrôleur</strong><br><span style="font-size:.86rem;color:var(--muted)">authenticator</span></td><td>Le switch, la borne Wi-Fi</td><td>Garde le port fermé et relaie. <strong>Ne décide pas.</strong></td></tr>
+<tr><td><strong>Serveur d'authentification</strong></td><td>Un serveur RADIUS</td><td>Vérifie et décide. Renvoie l'acceptation et le VLAN.</td></tr>
+</table></div>
+<p>Deux protocoles coexistent : <strong>EAPOL</strong> entre le poste et le switch, <strong>RADIUS</strong> entre le switch et le serveur. Le switch traduit l'un vers l'autre.</p>
+
+<figure class="video">
+<video crossorigin="anonymous" controls preload="metadata" playsinline src="https://alsenytech.github.io/reseaux-securite/videos/02-acces-reseau-8021x.mp4"></video>
+<figcaption><span class="tag">Vidéo</span> L'échange 802.1X, message par message <span class="dur">2 min 50</span></figcaption>
+<p class="hint">Sur téléphone : passe en plein écran et tourne l'écran. Le texte est aussi à l'image, la vidéo se suit sans le son.</p>
+</figure>
+
+<p>Puis reprenez l'échange à votre rythme : avancez message par message et regardez le port s'ouvrir à la fin.</p>
+<div class="seq" data-seq="dot1x"></div>
+
+<h3>Les méthodes EAP</h3>
+<div class="table-wrap"><table>
+<tr><th style="width:120px">Méthode</th><th>Comment</th><th style="width:33%">Robustesse</th></tr>
+<tr><td><strong>EAP-TLS</strong></td><td>Certificat des deux côtés. Aucun mot de passe ne circule.</td><td>La plus forte. Exige une PKI — d'où l'étape 5.</td></tr>
+<tr><td><strong>PEAP</strong></td><td>Tunnel TLS avec le certificat du serveur seul, puis mot de passe dedans.</td><td>Bonne, bien plus simple à déployer. Le choix courant.</td></tr>
+<tr><td><strong>EAP-TTLS</strong></td><td>Même principe, plus souple sur ce qui passe dans le tunnel.</td><td>Équivalente à PEAP.</td></tr>
+</table></div>
+
+<h3>Ce qui ne sait pas s'authentifier</h3>
+<ul>
+<li><strong>MAB</strong> — le switch soumet l'adresse MAC au RADIUS comme identifiant. Faible : une adresse MAC se falsifie en une commande. Réservé à des VLAN très restreints.</li>
+<li><strong>Le portail captif</strong> — pour les invités : réseau isolé, toute navigation redirigée vers une page d'authentification.</li>
+</ul>
+
+<h3>La posture et la quarantaine</h3>
+<p>Une machine qui échoue au contrôle de santé n'est pas rejetée : elle est placée dans un <strong>VLAN de quarantaine</strong> d'où elle ne joint que le serveur de mises à jour, se met en conformité, puis est réadmise. C'est le moindre privilège appliqué à l'admission.</p>
+
+<h3>La configuration, côté switch</h3>
+<div class="term"><span class="c"># Cisco — activer 802.1X sur un port d'accès</span>
+aaa new-model
+aaa authentication dot1x default group radius
+dot1x system-auth-control
+radius server RAD
+ address ipv4 192.168.10.10 auth-port 1812
+ key <span class="y">motdepasse-partage</span>
+!
+interface GigabitEthernet0/1
+ switchport mode access
+ authentication port-control <span class="g">auto</span>
+ dot1x pae authenticator</div>
+<p>La ligne qui compte est <code>authentication port-control auto</code> : elle met le port en état non autorisé tant que l'authentification n'a pas abouti. Avec <code>force-authorized</code>, le port s'ouvre quoi qu'il arrive — c'est le réglage par défaut, et c'est pourquoi un réseau sans NAC laisse entrer n'importe qui.</p>
+
+<div class="retenir"><p class="lab">À connaître par cœur</p>
+<p><strong>Trois rôles 802.1X</strong> : demandeur (poste) · contrôleur (switch) · serveur d'authentification (RADIUS).</p>
+<p><strong>Deux protocoles</strong> : EAPOL poste ↔ switch, RADIUS switch ↔ serveur.</p>
+<p><strong>Replis</strong> : MAB pour les équipements sans demandeur, portail captif pour les invités.</p></div>
+
+<div class="prof"><p class="lab">Pour retenir</p>
+<p>Le switch est un portier, pas un juge. Il tient la porte fermée et porte les messages, mais c'est le RADIUS qui dit oui ou non — et qui précise dans quelle pièce tu entres, c'est-à-dire le VLAN.</p>
+<p>Si on te demande « où place-t-on un NAC ? », réponds toujours : au plus près de l'accès, en amont du DHCP. Les deux moitiés de la réponse comptent.</p></div>
+
+<div class="confusion"><p class="lab">Ne pas confondre</p>
+<div class="cpair">
+<div><h4>NAC</h4><p>Décide de l'<em>admission</em>, au niveau 2, avant toute adresse IP.</p></div>
+<div><h4>Pare-feu</h4><p>Filtre le <em>transit</em>, aux niveaux 3 et 4, entre machines déjà adressées.</p></div>
+</div>
+<p class="cline">Le NAC décide qui entre, le pare-feu décide ce qui passe.</p></div>
+
+<h3>Vérifie que tu as compris</h3>
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 1</p>
+<p class="qcm-q">Dans un échange 802.1X, qui prend la décision d'autoriser ?</p>
+<span role="button" data-composant="bouton" class="opt">Le poste de l'utilisateur</span><span role="button" data-composant="bouton" class="opt">Le switch</span>
+<span role="button" data-composant="bouton" class="opt">Le serveur RADIUS</span><span role="button" data-composant="bouton" class="opt">Le serveur DHCP</span>
+<div class="qcm-exp">Le switch n'est qu'un relais : il garde le port fermé et traduit EAPOL en RADIUS. La décision appartient au serveur, qui renvoie aussi le VLAN.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 2</p>
+<p class="qcm-q">Quel protocole circule entre le poste et le switch ?</p>
+<span role="button" data-composant="bouton" class="opt">RADIUS</span><span role="button" data-composant="bouton" class="opt">EAPOL</span><span role="button" data-composant="bouton" class="opt">DHCP</span><span role="button" data-composant="bouton" class="opt">LDAP</span>
+<div class="qcm-exp">EAPOL entre poste et switch, RADIUS entre switch et serveur. Les confondre est l'erreur la plus fréquente sur ce sujet.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 3</p>
+<p class="qcm-q">À quel moment la machine obtient-elle son adresse IP ?</p>
+<span role="button" data-composant="bouton" class="opt">Avant l'authentification, pour joindre le serveur</span><span role="button" data-composant="bouton" class="opt">Pendant l'échange EAP</span>
+<span role="button" data-composant="bouton" class="opt">Après l'autorisation du port</span><span role="button" data-composant="bouton" class="opt">Jamais, en 802.1X</span>
+<div class="qcm-exp">Tant que le port est non autorisé, seules les trames EAPOL passent. Le DHCP n'intervient qu'ensuite : c'est tout l'intérêt du mécanisme.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 4</p>
+<p class="qcm-q">Une imprimante ne sait pas faire de 802.1X. Quelle solution ?</p>
+<span role="button" data-composant="bouton" class="opt">Le portail captif</span><span role="button" data-composant="bouton" class="opt">MAB, l'authentification par adresse MAC</span>
+<span role="button" data-composant="bouton" class="opt">Désactiver le NAC sur le switch</span><span role="button" data-composant="bouton" class="opt">Une adresse IP fixe</span>
+<div class="qcm-exp">MAB soumet l'adresse MAC comme identifiant. C'est faible — une MAC se falsifie — donc réservé à des VLAN restreints. Le portail captif sert aux invités humains.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 5</p>
+<p class="qcm-q">Quelle méthode EAP n'envoie aucun mot de passe sur le réseau ?</p>
+<span role="button" data-composant="bouton" class="opt">PEAP</span><span role="button" data-composant="bouton" class="opt">EAP-TTLS</span><span role="button" data-composant="bouton" class="opt">EAP-TLS</span><span role="button" data-composant="bouton" class="opt">EAP-MD5</span>
+<div class="qcm-exp">EAP-TLS utilise un certificat des deux côtés. La plus robuste, et elle suppose une PKI — le lien direct avec l'étape 5.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 6</p>
+<p class="qcm-q">Question d'examen probable : « Quel est le rôle d'un NAC ? Où est-il placé ? »</p>
+<span role="button" data-composant="bouton" class="opt">Filtrer les flux entrants ; en coupure à la frontière</span>
+<span role="button" data-composant="bouton" class="opt">Contrôler l'admission avant l'adresse ; au plus près de l'accès, switchs et bornes Wi-Fi</span>
+<span role="button" data-composant="bouton" class="opt">Analyser le HTTP ; en proxy inverse devant les serveurs</span>
+<span role="button" data-composant="bouton" class="opt">Centraliser les journaux ; au cœur du réseau</span>
+<div class="qcm-exp">Les deux moitiés comptent. Les trois autres réponses décrivent le pare-feu, le WAF et le SIEM — ce sont les distracteurs que l'énoncé utilisera.</div></div>
+
+<h3>Le TP</h3>
+<div class="exo"><p class="exo-n">Partie A · Packet Tracer · 45 min</p>
+<ol>
+<li>Un switch 2960, deux PC, un serveur en <code>192.168.10.10</code> avec le service AAA activé.</li>
+<li>Déclarez le switch comme client RADIUS, créez deux utilisateurs : <code>etudiant</code> et <code>prof</code>.</li>
+<li>Reprenez la configuration ci-dessus sur les deux ports d'accès.</li>
+<li><strong>Avant toute authentification, lancez un ping vers le serveur. Il doit échouer.</strong> C'est l'état non autorisé — c'est le cœur du TP.</li>
+<li>Renseignez les identifiants dans l'onglet 802.1X du PC, refaites le ping : il passe.</li>
+<li>Vérifiez avec <code>show dot1x all</code> et <code>show authentication sessions</code>.</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie B · FreeRADIUS, pour de vrai · 45 min</p>
+<ol>
+<li>Sur Ubuntu, installez FreeRADIUS. Déclarez un client dans <code>clients.conf</code>, un utilisateur dans <code>authorize</code>.</li>
+<li>Lancez <code>freeradius -X</code> : le mode bavard montre chaque attribut, et ça vaut tous les schémas.</li>
+<li><code>radtest utilisateur motdepasse localhost 0 secret</code> — lisez la réponse ligne par ligne.</li>
+<li>Ajoutez les attributs de VLAN (<code>Tunnel-Type</code>, <code>Tunnel-Medium-Type</code>, <code>Tunnel-Private-Group-Id</code>) et refaites le test.</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie C · Cassez-le · 30 min</p>
+<p>Provoquez chaque panne, observez le symptôme exact, réparez sans vos notes.</p>
+<ol>
+<li>Changez le secret partagé côté switch seulement. Quel message dans <code>freeradius -X</code> ?</li>
+<li>Repassez le port en <code>force-authorized</code>. Que se passe-t-il pour un utilisateur sans identifiants ?</li>
+<li>Supprimez l'attribut de VLAN. L'utilisateur est-il admis ? Où atterrit-il ?</li>
+</ol>
+<details><summary>Ce que vous devez pouvoir expliquer</summary>
+<div class="copie"><p class="lab">Correction</p>
+<p>1 · Le serveur rejette la requête sans même regarder l'utilisateur : <u>mauvais secret partagé</u>, le paquet RADIUS n'est pas authentifié.<br>
+2 · Le port s'ouvre immédiatement, sans aucune authentification. C'est le réglage par défaut d'un switch neuf.<br>
+3 · Il est admis, mais atterrit dans le VLAN configuré en dur sur le port. <u>Le NAC n'a plus que la moitié de son intérêt.</u></p></div></details></div>
+
+<div class="fiche" data-bloc="acces"><p class="lab">La fiche</p><dl>
+<dt>Définition</dt><dd>Le NAC décide si un équipement a le droit de se connecter, et dans quel VLAN le placer — avant toute attribution d'adresse IP.</dd>
+<dt>Le problème</dt><dd>Sans lui, quiconque branche un câble dans une prise murale est sur le réseau interne.</dd>
+<dt>Où ça se place</dt><dd>Au plus près de l'accès : switchs de distribution et bornes Wi-Fi, en amont du DHCP.</dd>
+<dt>À citer</dt><dd><ul>
+<li>802.1X et ses trois rôles</li><li>EAPOL poste ↔ switch, RADIUS switch ↔ serveur</li>
+<li>MAB, portail captif</li><li>Contrôle de posture, VLAN de quarantaine</li>
+<li>EAP-TLS, PEAP, EAP-TTLS</li></ul></dd>
+<dt>Ne pas confondre</dt><dd>NAC : l'admission au niveau 2. Pare-feu : le transit aux niveaux 3 et 4.</dd>
+</dl></div>
+
+<div class="copie"><p class="lab">Ce qu'on attend sur la copie</p>
+<p>« Le NAC contrôle l'admission d'un équipement au réseau, avant qu'il n'obtienne une adresse IP. Il s'appuie sur 802.1X : le poste (demandeur) s'authentifie auprès d'un serveur RADIUS, le switch (contrôleur) servant de relais et gardant le port fermé jusqu'à l'acceptation. Le serveur renvoie aussi le VLAN à appliquer. On le place au plus près de l'accès, sur les switchs et les bornes Wi-Fi. »</p></div>

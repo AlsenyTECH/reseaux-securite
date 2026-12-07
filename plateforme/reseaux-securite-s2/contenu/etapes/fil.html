@@ -1,0 +1,95 @@
+<p class="objectif">Savoir redessiner le trajet de mémoire et y placer les quatorze sujets.</p>
+
+<h3>Le trajet, en une image</h3>
+<div style="background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:14px">
+<svg viewBox="0 0 760 360" role="img" aria-label="Huit sujets jalonnent le trajet, cinq l'observent et y repondent" style="width:100%;height:auto" font-family="Source Sans 3, sans-serif" font-size="13">
+<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.25" opacity=".55" color="var(--muted)">
+<path d="M140 160H173" marker-end="url(#fa)"/><path d="M289 160H322" marker-end="url(#fa)"/>
+<path d="M438 160H471" marker-end="url(#fa)"/><path d="M587 160H620" marker-end="url(#fa)"/>
+<path d="M82 212V264" marker-end="url(#fa)"/><path d="M231 212V264" marker-end="url(#fa)"/>
+<path d="M380 212V264" marker-end="url(#fa)"/><path d="M529 212V264" marker-end="url(#fa)"/>
+<path d="M678 212V264" marker-end="url(#fa)"/></g>
+<g fill="none" stroke-width="2">
+<rect x="24" y="108" width="116" height="104" rx="6" stroke="var(--muted)" stroke-width="1.25"/>
+<rect x="173" y="108" width="116" height="104" rx="6" stroke="var(--c1)"/>
+<rect x="322" y="108" width="116" height="104" rx="6" stroke="var(--c2)"/>
+<rect x="471" y="108" width="116" height="104" rx="6" stroke="var(--c3)"/>
+<rect x="620" y="108" width="116" height="104" rx="6" stroke="var(--c4)"/>
+<rect x="24" y="264" width="712" height="72" rx="6" stroke="var(--c5)" fill="var(--c5)" fill-opacity=".1"/></g>
+<g fill="var(--ink)" font-weight="700" text-anchor="middle">
+<text x="82" y="134">Poste</text><text x="231" y="134">Accès réseau</text><text x="380" y="134">Réseau</text>
+<text x="529" y="134">Identité</text><text x="678" y="134">Application</text><text x="380" y="292">La surveillance et la réponse</text></g>
+<g fill="var(--muted)" font-size="11.5" text-anchor="middle">
+<text x="82" y="152">L'utilisateur</text><text x="82" y="168">et sa machine</text>
+<text x="231" y="152">NAC</text><text x="231" y="168">PacketFence</text><text x="231" y="184">802.1X</text>
+<text x="380" y="152">Micro-</text><text x="380" y="168">segmentation</text><text x="380" y="184">Zero Trust</text>
+<text x="529" y="152">AD, Azure AD</text><text x="529" y="168">PKI · IAM, PAM</text><text x="529" y="184">SSO</text>
+<text x="678" y="152">WAF, proxy</text><text x="678" y="168">Cloud security</text>
+<text x="380" y="312">IDS / IPS · Snort · Wazuh · SIEM, EDR, XDR · CTI, SOAR</text></g>
+</svg></div>
+<p>Huit sujets jalonnent le trajet. Cinq l'observent de bout en bout. Le quatorzième, <strong>TP Active Directory</strong>, n'est pas un concept mais une séance pratique au service du bloc identité.</p>
+
+<h3>Chaque étape pose une question différente</h3>
+<div class="table-wrap"><table>
+<tr><th style="width:132px">Étape</th><th>La question posée</th></tr>
+<tr><td><strong>Accès réseau</strong></td><td>Cette machine a-t-elle le droit d'être sur le réseau ? Seul contrôle qui agit <em>avant</em> l'attribution d'une adresse IP.</td></tr>
+<tr><td><strong>Réseau</strong></td><td>Maintenant qu'elle est dedans, jusqu'où peut-elle aller ? On suppose qu'elle est déjà compromise.</td></tr>
+<tr><td><strong>Identité</strong></td><td>Qui est derrière cette machine, et qu'a-t-il le droit de faire ? Quatre sujets : c'est devenu le vrai périmètre.</td></tr>
+<tr><td><strong>Application</strong></td><td>La requête est-elle légitime ? Et si l'application n'est plus chez vous ?</td></tr>
+<tr><td><strong>Surveillance</strong></td><td>Comment sait-on qu'il se passe quelque chose, et que fait-on ensuite ?</td></tr>
+</table></div>
+
+<h3>Pourquoi le périmètre est mort</h3>
+<p>Le semestre 1 défendait une frontière : un pare-feu à l'entrée, du chiffrement pour ce qui la traverse, et un intérieur réputé sûr. Le modèle tenait tant que les utilisateurs étaient au bureau et les serveurs dans la salle machine.</p>
+<p>Trois choses l'ont fait tomber. Le <strong>télétravail</strong> a mis les utilisateurs dehors. Le <strong>cloud</strong> a mis les applications dehors. Et les intrusions réussies ont montré qu'un attaquant parvenu à l'intérieur <strong>circulait librement</strong>, parce que plus rien ne le contrôlait.</p>
+<p>Le semestre 2 en tire la conséquence : il n'y a plus d'intérieur. On vérifie chaque demande, de chaque utilisateur, pour chaque ressource.</p>
+
+<div class="retenir"><p class="lab">À connaître par cœur</p>
+<p><strong>Zero Trust, trois principes</strong> (NIST SP 800-207) : ne jamais faire confiance par défaut · vérifier explicitement à chaque demande · appliquer le moindre privilège. Souvent complété par : supposer que la compromission a déjà eu lieu.</p>
+<p><strong>Nord-sud</strong> : entre l'extérieur et l'intérieur, ce que filtre le pare-feu. <strong>Est-ouest</strong> : entre machines internes, par où un intrus se déplace latéralement.</p></div>
+
+<div class="prof"><p class="lab">Pour retenir</p>
+<p>Le pare-feu protège la frontière. La micro-segmentation protège contre celui qui l'a déjà franchie. Si tu ne retiens qu'une phrase de tout le semestre, prends celle-là.</p></div>
+
+<div class="confusion"><p class="lab">Ne pas confondre</p>
+<div class="cpair">
+<div><h4>Zero Trust</h4><p>Un modèle, une façon de penser l'architecture. Rien à installer.</p></div>
+<div><h4>Micro-segmentation</h4><p>Une technique parmi d'autres pour le mettre en œuvre côté réseau.</p></div>
+</div>
+<p class="cline">Zero Trust se décide, la micro-segmentation se configure.</p></div>
+
+<h3>Vérifie que tu as compris</h3>
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 1</p>
+<p class="qcm-q">Quel contrôle agit <em>avant</em> qu'une machine reçoive une adresse IP ?</p>
+<span role="button" data-composant="bouton" class="opt">Le pare-feu nouvelle génération</span><span role="button" data-composant="bouton" class="opt">Le NAC</span>
+<span role="button" data-composant="bouton" class="opt">Le WAF</span><span role="button" data-composant="bouton" class="opt">Le SIEM</span>
+<div class="qcm-exp">Le NAC décide de l'admission au niveau 2, avant le DHCP. Tous les autres mécanismes du semestre interviennent une fois la machine déjà sur le réseau.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 2</p>
+<p class="qcm-q">Le trafic « est-ouest » désigne :</p>
+<span role="button" data-composant="bouton" class="opt">Le trafic entrant depuis Internet</span><span role="button" data-composant="bouton" class="opt">Le trafic entre machines internes</span>
+<span role="button" data-composant="bouton" class="opt">Le trafic chiffré</span><span role="button" data-composant="bouton" class="opt">Le trafic entre deux continents</span>
+<div class="qcm-exp">Est-ouest = latéral. C'est précisément ce que le pare-feu de périmètre ne voit pas, et ce que la micro-segmentation vient contrôler.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 3</p>
+<p class="qcm-q">Pourquoi le modèle du périmètre s'est-il effondré ?</p>
+<span role="button" data-composant="bouton" class="opt">Les pare-feu sont devenus trop chers</span><span role="button" data-composant="bouton" class="opt">Le chiffrement l'a rendu inutile</span>
+<span role="button" data-composant="bouton" class="opt">Le télétravail et le cloud ont mis utilisateurs et applications dehors</span><span role="button" data-composant="bouton" class="opt">Les adresses IPv4 se sont épuisées</span>
+<div class="qcm-exp">Trois causes à citer ensemble : les utilisateurs sont sortis, les applications sont sorties, et les intrusions ont montré qu'à l'intérieur rien ne contrôlait le déplacement latéral.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 4</p>
+<p class="qcm-q">Combien des quatorze sujets portent sur la surveillance et la réponse ?</p>
+<span role="button" data-composant="bouton" class="opt">Deux</span><span role="button" data-composant="bouton" class="opt">Trois</span><span role="button" data-composant="bouton" class="opt">Cinq</span><span role="button" data-composant="bouton" class="opt">Huit</span>
+<div class="qcm-exp">Cinq : IDS/IPS, Snort, Wazuh, SIEM-EDR-XDR, et CTI et SOAR. Plus du tiers du semestre.</div></div>
+
+<div class="fiche" data-bloc="general"><p class="lab">La fiche</p><dl>
+<dt>Définition</dt><dd>Les quatorze sujets décrivent une architecture unique : le trajet d'un utilisateur vers une application, et la couche qui l'observe.</dd>
+<dt>Le problème</dt><dd>Le modèle du périmètre ne tient plus depuis que les utilisateurs et les applications sont dehors.</dd>
+<dt>Où ça se place</dt><dd>Quatre étapes successives — accès réseau, réseau, identité, application — plus une couche transversale de surveillance et de réponse.</dd>
+<dt>À citer</dt><dd><ul><li>NIST SP 800-207</li><li>Les trois principes Zero Trust</li><li>Nord-sud contre est-ouest</li><li>Huit sujets sur le trajet, cinq en surveillance, un en TP</li></ul></dd>
+<dt>Ne pas confondre</dt><dd>Zero Trust est un modèle ; la micro-segmentation est une technique.</dd>
+</dl></div>
+
+<div class="copie"><p class="lab">Ce qu'on attend sur la copie</p>
+<p>« Le modèle du périmètre supposait un intérieur sûr. Le télétravail et le cloud ont placé utilisateurs et applications hors de ce périmètre, et les intrusions ont montré qu'un attaquant interne se déplaçait sans contrôle. Le Zero Trust y répond en supprimant la confiance implicite : chaque demande est vérifiée explicitement, avec le moindre privilège, en supposant la compromission. »</p></div>
