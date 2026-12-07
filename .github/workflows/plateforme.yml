@@ -1,0 +1,24 @@
+# Paquets pour la plateforme MathNexus (lot 4) : construits par le moteur à chaque poussée sur main, et envoyés
+# à https://app.mathnexus.net (nouvelle version en brouillon) seulement si le secret MATHNEXUS_CLE_DEPLOIEMENT
+# existe dans ce dépôt. Le site GitHub Pages du parcours ne change pas.
+# Moteur épinglé sur le commit de la v0.5.0 ; à remplacer par @v0.5.0 (deux endroits) une fois l'étiquette posée.
+name: Plateforme
+
+on:
+  push:
+    branches: [main]
+    paths: ["plateforme/**", ".github/workflows/plateforme.yml"]
+  pull_request:
+    paths: ["plateforme/**", ".github/workflows/plateforme.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paquets:
+    uses: AlsenyTECH/mathnexus-moteur/.github/workflows/paquet-plateforme.yml@5e08ad637a9466495824e2bdd330dfb0bfd82d1e
+    with:
+      version: 5e08ad637a9466495824e2bdd330dfb0bfd82d1e
+      dossiers: plateforme/reseaux-securite-s2
+    secrets: inherit

@@ -1,0 +1,17 @@
+# Parcours migré depuis la plateforme par « moteur importer » (lot 4) : le texte des étapes est dans
+# contenu/etapes/, tel qu'il était ; les clés ne doivent plus changer (cles.lock).
+[parcours]
+titre = "Réseau & Sécurité — semestre 2"
+titre_long = "Réseau & Sécurité — semestre 2"
+description = "Les sujets d'exposé du semestre 2, avec vidéos et exercices."
+auteur = "MathNexus"
+slug = "reseaux-securite-s2"
+matiere = "Réseaux et sécurité"
+cycle = "universite"
+theme = "Réseau et sécurité"
+niveau = "M1"
+couverture_symbole = "TLS 1.3"
+couverture_couleur = "#14606a"
+
+[site]
+url = "https://alsenytech.github.io/reseaux-securite/"

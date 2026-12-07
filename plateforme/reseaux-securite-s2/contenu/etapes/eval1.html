@@ -1,0 +1,18 @@
+<p class="objectif">Répondre en temps limité, par écrit, sur ce qui est couvert jusqu'ici. L'évaluation s'étoffera à mesure que les étapes arrivent.</p>
+<div class="chrono" data-min="12">
+<p class="lab chrono-lab">Temps restant</p><p class="chrono-t">12:00</p>
+<div class="chrono-b"><span role="button" data-composant="bouton" class="btn c-start">Démarrer</span><span role="button" data-composant="bouton" class="btn ghost c-reset">Remettre à zéro</span></div>
+<p class="chrono-end" hidden>Temps écoulé. Posez le stylo.</p></div>
+<div class="exo"><p class="exo-n">Sujet · 4 questions · sur feuille, sans notes</p>
+<ol>
+<li>Justifiez l'apparition du modèle Zero Trust. Donnez trois principes. <em>(4 pts)</em></li>
+<li>Quel est le rôle d'un NAC ? Où est-il placé ? <em>(4 pts)</em></li>
+<li>Expliquez les étapes d'une authentification 802.1X. <em>(8 pts)</em></li>
+<li>Une imprimante ne gère pas 802.1X. Que proposez-vous, et quel risque cela introduit-il ? <em>(4 pts)</em></li>
+</ol>
+<details><summary>Voir la correction</summary>
+<div class="copie"><p class="lab">Correction</p>
+<p><u>1.</u> Télétravail, cloud, déplacement latéral. Principes : ne jamais faire confiance par défaut, vérifier explicitement, moindre privilège.</p>
+<p><u>2.</u> Admission au réseau avant attribution d'adresse, avec affectation de VLAN et contrôle de posture. Placé au plus près de l'accès, switchs et bornes, en amont du DHCP.</p>
+<p><u>3.</u> Port non autorisé → EAPOL-Start → Request Identity → Response Identity → RADIUS Access-Request → défi de la méthode EAP → preuve → Access-Accept avec attribut VLAN → port autorisé → DHCP.</p>
+<p><u>4.</u> MAB. Risque : une adresse MAC se falsifie, donc à réserver à un VLAN restreint.</p></div></details></div>

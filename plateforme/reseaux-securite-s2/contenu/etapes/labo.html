@@ -1,0 +1,83 @@
+<p class="objectif">Monter une fois la petite entreprise qui servira aux treize TP du semestre.</p>
+
+<p>Ne montez pas quatorze maquettes. Montez <strong>une petite entreprise fictive</strong> et ajoutez-lui une couche à chaque bloc. À la fin du semestre vous aurez sous la main l'architecture complète du fil conducteur, et vous pourrez répondre à n'importe quelle question en la montrant plutôt qu'en la récitant.</p>
+
+<p>Cette étape n'est pas un sujet d'examen. C'est l'outil qui rend les treize suivantes possibles. Comptez une après-midi pour la couche 1, puis une heure à chaque fois que vous en ajoutez une.</p>
+
+<h3>Le plan d'adressage, à écrire avant la première machine</h3>
+<p>Vous venez de passer des semaines sur le découpage d'adresses. C'est ici qu'il sert. Trois réseaux, un par population, plus la patte externe du pare-feu.</p>
+<div class="table-wrap"><table>
+<tr><th style="width:150px">Réseau</th><th style="width:170px">Plage</th><th style="width:130px">Passerelle</th><th>Qui s'y trouve</th></tr>
+<tr><td><strong>Serveurs</strong></td><td><code>10.10.10.0/24</code></td><td><code>10.10.10.1</code></td><td>Contrôleur de domaine, Wazuh, serveur web</td></tr>
+<tr><td><strong>Postes</strong></td><td><code>10.10.20.0/24</code></td><td><code>10.10.20.1</code></td><td>Client Windows, poste Linux</td></tr>
+<tr><td><strong>Quarantaine</strong></td><td><code>10.10.30.0/24</code></td><td><code>10.10.30.1</code></td><td>Machines refusées par le NAC, et Kali</td></tr>
+<tr><td><strong>Externe</strong></td><td>DHCP de votre box</td><td>—</td><td>La patte WAN de pfSense</td></tr>
+</table></div>
+<p>Notez ces quatre lignes sur une feuille et gardez-la à côté du clavier tout le semestre. La moitié des pannes que vous provoquerez viendront d'une adresse mal recopiée.</p>
+
+<h3>Les quatre couches</h3>
+<p>Chaque couche s'ajoute quand son bloc arrive. Avec 16 Go de mémoire vous tenez l'ensemble, mais prenez l'habitude de n'allumer que ce dont vous avez besoin : une maquette qui démarre en trente secondes se manipule, une maquette qui met cinq minutes se contourne.</p>
+<div class="table-wrap"><table>
+<tr><th style="width:62px">Couche</th><th style="width:210px">Ce qu'on ajoute</th><th style="width:92px">Mémoire</th><th>Ce que ça débloque</th></tr>
+<tr><td><strong>1</strong></td><td>pfSense en routeur et pare-feu, Windows Server promu contrôleur de domaine, un poste client Windows</td><td>4,5 Go</td><td>Stations 2 à 8 : NAC, Zero Trust, AD, PKI, IAM, SSO, TP AD</td></tr>
+<tr><td><strong>2</strong></td><td>Les trois réseaux séparés sur pfSense, les règles entre eux, FreeRADIUS</td><td>+0,5 Go</td><td>Les TP de segmentation et d'admission</td></tr>
+<tr><td><strong>3</strong></td><td>Wazuh sur Ubuntu, un agent sur chaque machine, Kali comme attaquant</td><td>+6 Go</td><td>Stations 11 à 15 : IDS/IPS, Snort, Wazuh, SIEM, CTI</td></tr>
+<tr><td><strong>4</strong></td><td>Un serveur web vulnérable avec ModSecurity devant</td><td>+1 Go</td><td>Stations 9 et 10 : WAF, proxy, cloud</td></tr>
+</table></div>
+
+<h3>Monter la couche 1</h3>
+<div class="exo"><p class="exo-n">À faire maintenant · 2 h</p>
+<ol>
+<li>Installer VirtualBox, créer trois réseaux internes nommés <code>srv</code>, <code>lan</code> et <code>quar</code>.</li>
+<li>Installer <strong>pfSense</strong> avec quatre interfaces : WAN en accès par pont, puis une patte sur chacun des trois réseaux internes. Lui donner les adresses <code>.1</code> du tableau.</li>
+<li>Installer <strong>Windows Server</strong> sur le réseau <code>srv</code> en <code>10.10.10.10</code>, le promouvoir contrôleur de domaine du domaine <code>labo.local</code>.</li>
+<li>Installer un <strong>client Windows</strong> sur le réseau <code>lan</code>, le joindre au domaine.</li>
+<li>Vérifier : depuis le client, <code>nltest /dsgetdc:labo.local</code> doit répondre, et un <code>ping 10.10.10.10</code> doit passer.</li>
+</ol></div>
+
+<div class="retenir"><p class="lab">Les trois règles d'hygiène</p>
+<p><strong>Instantané après chaque état qui marche.</strong> Vous allez casser des choses volontairement. Sans instantané, vous passerez vos soirées à réinstaller au lieu d'apprendre.</p>
+<p><strong>Un mot de passe unique pour tout le laboratoire.</strong> Ce n'est pas une bonne pratique de production, c'en est une de laboratoire : vous ne devez jamais perdre dix minutes sur une authentification.</p>
+<p><strong>Une page de journal par séance.</strong> Le schéma, ce que vous avez configuré, ce qui a échoué et pourquoi.</p></div>
+
+<div class="prof"><p class="lab">Pour retenir</p>
+<p>La tentation est de monter la maquette entière le premier jour. Ne le fais pas : tu passerais une semaine à installer sans rien apprendre, et la moitié de ce que tu aurais monté serait à refaire au moment de t'en servir. Une couche par bloc, au moment où tu en as besoin.</p>
+<p>Et prends tes instantanés. Vraiment. C'est le conseil que tout le monde ignore et que tout le monde regrette.</p></div>
+
+<h3>Vérifie que ta maquette tient</h3>
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 1</p>
+<p class="qcm-q">Depuis le poste en <code>10.10.20.50</code>, un <code>ping 10.10.10.10</code> échoue. La passerelle du poste est <code>10.10.30.1</code>. Où est l'erreur ?</p>
+<span role="button" data-composant="bouton" class="opt">Le pare-feu bloque l'ICMP</span>
+<span role="button" data-composant="bouton" class="opt">Le serveur est éteint</span>
+<span role="button" data-composant="bouton" class="opt">La passerelle n'appartient pas au sous-réseau du poste</span>
+<span role="button" data-composant="bouton" class="opt">Le masque du serveur est faux</span>
+<div class="qcm-exp">Règle fondamentale : la passerelle doit toujours appartenir au même sous-réseau que la machine. Un poste en <code>10.10.20.50/24</code> ne peut pas joindre <code>10.10.30.1</code> sans déjà savoir sortir — c'est le serpent qui se mord la queue. La bonne passerelle est <code>10.10.20.1</code>.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 2</p>
+<p class="qcm-q">Combien d'adresses utilisables contient le réseau des serveurs <code>10.10.10.0/24</code> ?</p>
+<span role="button" data-composant="bouton" class="opt">256</span><span role="button" data-composant="bouton" class="opt">254</span><span role="button" data-composant="bouton" class="opt">255</span><span role="button" data-composant="bouton" class="opt">253</span>
+<div class="qcm-exp">2⁸ = 256 adresses au total, moins l'adresse de réseau <code>10.10.10.0</code> et l'adresse de diffusion <code>10.10.10.255</code>. Soit 254 utilisables, passerelle comprise.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 3</p>
+<p class="qcm-q">Pourquoi placer Kali dans le réseau de quarantaine plutôt qu'avec les postes ?</p>
+<span role="button" data-composant="bouton" class="opt">Pour que ses attaques traversent le pare-feu et soient journalisées</span>
+<span role="button" data-composant="bouton" class="opt">Parce que Kali ne fonctionne pas en réseau interne</span>
+<span role="button" data-composant="bouton" class="opt">Pour économiser de la mémoire</span>
+<span role="button" data-composant="bouton" class="opt">Parce que le NAC l'exige</span>
+<div class="qcm-exp">S'il était sur le même sous-réseau que ses cibles, le trafic ne passerait jamais par pfSense et vous ne verriez rien dans les journaux. En quarantaine, chaque attaque traverse le pare-feu : vous pouvez l'observer, la bloquer, et plus tard la détecter avec Wazuh.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 4</p>
+<p class="qcm-q">Vous venez de réussir la jonction du client au domaine. Que faites-vous avant de continuer ?</p>
+<span role="button" data-composant="bouton" class="opt">Vous installez Wazuh</span>
+<span role="button" data-composant="bouton" class="opt">Vous éteignez tout</span>
+<span role="button" data-composant="bouton" class="opt">Vous changez les mots de passe</span>
+<span role="button" data-composant="bouton" class="opt">Vous prenez un instantané de chaque machine</span>
+<div class="qcm-exp">C'est le premier état complet qui fonctionne. Il vous servira de point de retour pendant tout le semestre, notamment après les TP où l'on casse volontairement quelque chose.</div></div>
+
+<div class="fiche" data-bloc="general"><p class="lab">La liste de contrôle</p><dl>
+<dt>Couche 1 montée</dt><dd>pfSense route entre les trois réseaux, le domaine <code>labo.local</code> existe, le client y est joint</dd>
+<dt>Adressage</dt><dd>Les quatre lignes du tableau sont écrites sur une feuille, à côté du clavier</dd>
+<dt>Instantanés</dt><dd>Un par machine, nommé <code>couche1-ok</code></dd>
+<dt>Journal</dt><dd>La première page est écrite : schéma, adresses, ce qui a résisté</dd>
+<dt>Prêt pour</dt><dd>Les stations 3 à 9 — vous pouvez enchaîner</dd>
+</dl></div>
