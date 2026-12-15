@@ -1,0 +1,15 @@
+# Vidéos animées du parcours
+
+Chaque vidéo est un script Python : des scènes, les phrases dites par la voix, et le dessin animé de chaque scène
+(appareils, câbles, trames qui circulent). `moteur.py` fait la voix (Kokoro, voix française `ff_siwis`), dessine
+chaque image avec Pillow, assemble avec ffmpeg et écrit les sous-titres WebVTT.
+
+    pip install kokoro-onnx soundfile pillow fonttools
+    KOKORO_DIR=/chemin/vers/modeles python3 outils/video/b1_couches.py videos/01-bases-couches-2-3.mp4
+
+Contrôle de la mise en page sans faire la vidéo (deux images par scène) :
+
+    python3 outils/video/b1_couches.py /tmp/x.mp4 /tmp/apercu
+
+Les modèles `kokoro-v1.0.onnx` et `voices-v1.0.bin` ne sont pas dans le dépôt. La narration est une voix de synthèse.
+Polices : Source Sans 3 (SIL Open Font License 1.1), converties depuis `assets/fonts`.
