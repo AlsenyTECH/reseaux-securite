@@ -36,6 +36,15 @@ de révision, et le modèle de réponse attendu sur la copie.
 | 18 | Évaluation chronométrée | écrite |
 | 19 | Évaluation finale | à venir |
 
+## Les bases (prérequis, avant le fil conducteur)
+
+| Étape | Sujet | État |
+|---|---|---|
+| B1 | Couches 2 et 3 : trame, paquet, MAC, IP | écrite · vidéo |
+
+Les étapes suivantes (le switch, les VLAN, le DHCP, l'authentification, les certificats, puis une mini-évaluation)
+viendront une à une.
+
 ## Utilisation hors ligne
 
 Télécharger le dépôt (ou le zip), puis ouvrir `index.html` dans un navigateur.

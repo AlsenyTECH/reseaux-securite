@@ -254,6 +254,187 @@ th{background:var(--pen-bg);font-weight:700}
 </div></section>
 
 <!-- ======================= 1 · FIL CONDUCTEUR ======================= -->
+<section class="lesson" id="bases-couches" data-min="40" data-bloc="general" data-part="Les bases" data-title="Couches 2 et 3 : trame, paquet, MAC, IP" hidden>
+<header class="lhead"><p class="eyebrow"></p><h2>Couches 2 et 3 : trame, paquet, MAC, IP</h2></header>
+<div class="lbody">
+<p class="objectif">Savoir dire comment un message trouve sa destination : la trame et l'adresse MAC sur un même réseau, le paquet et l'adresse IP entre réseaux, et le protocole ARP qui relie les deux.</p>
+
+<p>Vous envoyez une lettre à un ami dans un autre quartier. Son adresse postale est écrite sur l'enveloppe et <strong>ne change jamais</strong> pendant le trajet. Pourtant, la lettre passe de main en main : votre facteur la remet au centre de tri, qui la remet au facteur de l'autre quartier. À chaque étape, on se demande seulement <strong>à qui la remettre ensuite</strong>.</p>
+<p>Un réseau fonctionne exactement ainsi. L'adresse postale, c'est l'<strong>adresse IP</strong> : elle désigne la destination finale. Le « à qui la remettre maintenant », c'est l'<strong>adresse MAC</strong> : elle désigne la prochaine machine sur le même réseau local. Tout ce chapitre tient dans cette image.</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline src="videos/01-bases-couches-2-3.mp4"><track kind="subtitles" srclang="fr" label="Français" src="videos/01-bases-couches-2-3.vtt" default></video>
+<figcaption><span class="tag">Vidéo</span> Couches 2 et 3 : la trame, le paquet, la MAC, l'IP et ARP, en animation <span class="dur">5 min 09</span></figcaption>
+<p class="hint">Regarde-la avant de lire la suite, puis reviens-y après la pratique. Sous-titres en français ; la narration est une voix de synthèse. Sur téléphone, passe en plein écran.</p>
+</figure>
+
+<h3>Les couches, ce qu'elles transportent et qui les lit</h3>
+<p>Vous l'avez vu au semestre 1 : on découpe la communication en couches, chacune avec son rôle. Pour ce semestre, quatre couches suffisent.</p>
+<div class="table-wrap"><table>
+<tr><th style="width:120px">Couche</th><th>Ce qu'elle transporte</th><th>Son adresse</th><th style="width:26%">Le matériel qui la lit</th></tr>
+<tr><td><strong>1 · Physique</strong></td><td>Des bits (signaux électriques, lumière, ondes)</td><td>Aucune</td><td>Câble, répéteur</td></tr>
+<tr><td><strong>2 · Liaison</strong></td><td>Des <strong>trames</strong></td><td>Adresse <strong>MAC</strong></td><td>Le <strong>switch</strong></td></tr>
+<tr><td><strong>3 · Réseau</strong></td><td>Des <strong>paquets</strong></td><td>Adresse <strong>IP</strong></td><td>Le <strong>routeur</strong></td></tr>
+<tr><td><strong>4 · Transport</strong></td><td>Des segments (TCP) ou datagrammes (UDP)</td><td>Le <strong>port</strong></td><td>Le pare-feu, qui lit aussi les couches 3 et 4</td></tr>
+</table></div>
+<p>Chaque couche emballe celle du dessus : le segment est rangé dans un paquet, le paquet dans une trame. C'est l'<strong>encapsulation</strong>. Le switch n'ouvre que l'enveloppe extérieure (la trame), le routeur ouvre la suivante (le paquet).</p>
+
+<h3>La couche 2 : la trame et l'adresse MAC</h3>
+<h4>L'adresse MAC</h4>
+<p>C'est l'adresse d'une <strong>carte réseau</strong>, pas d'une machine : un ordinateur avec une carte filaire et une carte Wi-Fi a deux adresses MAC. Elle fait <strong>48 bits</strong>, soit 6 octets, écrits en hexadécimal : <code>00:23:5E:BF:45:6A</code>. Les trois premiers octets identifient le constructeur de la carte.</p>
+<p>Une adresse est spéciale : <code>FF:FF:FF:FF:FF:FF</code>, l'adresse de <strong>diffusion</strong> (broadcast). Une trame envoyée à cette adresse est reçue par toutes les machines du réseau local.</p>
+
+<h4>La trame Ethernet</h4>
+<div class="table-wrap"><table>
+<tr><th>MAC destination</th><th>MAC source</th><th>Type</th><th>Données</th><th>Contrôle (FCS)</th></tr>
+<tr><td>6 octets</td><td>6 octets</td><td>2 octets</td><td>46 à 1 500 octets</td><td>4 octets</td></tr>
+</table></div>
+<p>Le champ <strong>Type</strong> dit ce que contient la trame : <code>0x0800</code> pour un paquet IPv4, <code>0x0806</code> pour un message ARP. Le champ de contrôle permet de <strong>détecter</strong> une erreur de transmission (pas de la corriger : la trame abîmée est jetée).</p>
+
+<h3>La couche 3 : le paquet et l'adresse IP</h3>
+<p>L'adresse IP (32 bits en IPv4, par exemple <code>10.10.20.50</code>) est donnée par l'administrateur ou par un serveur DHCP. Avec son <strong>masque</strong> (<code>/24</code>, soit <code>255.255.255.0</code>), elle dit deux choses : à quel <strong>réseau</strong> appartient la machine (<code>10.10.20.0</code>), et qui elle est dans ce réseau (<code>.50</code>).</p>
+<p>Le paquet porte l'IP source, l'IP destination, et un compteur de durée de vie (TTL) que chaque routeur diminue de 1, pour qu'un paquet perdu ne tourne pas indéfiniment.</p>
+
+<h3>La règle d'or : à qui envoyer la trame ?</h3>
+<p>Avant d'envoyer, une machine se pose une seule question : <strong>la destination est-elle sur mon réseau ?</strong> Elle applique son masque aux deux adresses et compare.</p>
+<div class="retenir"><p class="lab">À connaître par cœur</p>
+<p><strong>Même réseau</strong> : la trame part directement vers l'adresse MAC de la destination.<br>
+<strong>Autre réseau</strong> : la trame part vers l'adresse MAC de la <strong>passerelle</strong> (le routeur). L'IP destination, elle, reste celle de la destination finale.<br>
+<strong>À chaque routeur traversé</strong>, les adresses MAC sont réécrites ; les adresses IP ne changent pas.</p></div>
+<p>Exemple, avec le plan d'adressage de votre laboratoire. Le poste <code>10.10.20.50/24</code> veut joindre le serveur <code>10.10.10.10</code>. Réseau du poste : <code>10.10.20.0</code>. Réseau du serveur : <code>10.10.10.0</code>. Différents. Le poste envoie donc sa trame à la MAC de sa passerelle <code>10.10.20.1</code>, avec dans le paquet l'IP destination <code>10.10.10.10</code>.</p>
+
+<h3>ARP : trouver la MAC quand on connaît l'IP</h3>
+<p>Il reste un problème : la machine connaît l'IP de sa cible (ou de sa passerelle), mais il lui faut une adresse MAC pour fabriquer la trame. C'est le rôle d'<strong>ARP</strong> (Address Resolution Protocol).</p>
+<ol>
+<li>La machine regarde d'abord sa <strong>table ARP</strong>, un petit carnet d'adresses en mémoire.</li>
+<li>Si l'adresse n'y est pas, elle envoie en <strong>diffusion</strong> : « Qui a 10.10.20.1 ? Répondez à 10.10.20.50. »</li>
+<li>Toutes les machines du réseau reçoivent la question ; seule celle qui a cette IP répond, <strong>directement</strong> à l'émetteur : « 10.10.20.1, c'est moi, ma MAC est … ».</li>
+<li>L'émetteur note la réponse dans sa table ARP pour quelques minutes, puis envoie sa trame.</li>
+</ol>
+<p>Avancez pas à pas, d'abord sur le même réseau, puis vers un autre réseau :</p>
+<div class="seq" data-seq="arp"></div>
+
+<div class="term"><span class="c"># Voir sa table ARP</span>
+arp -a                <span class="c"># Windows, et les PC de Packet Tracer</span>
+ip neigh              <span class="c"># Linux</span>
+
+<span class="c"># Voir ses adresses MAC et IP</span>
+ipconfig /all         <span class="c"># Windows</span>
+ip addr               <span class="c"># Linux</span></div>
+
+<div class="prof"><p class="lab">Pour retenir</p>
+<p>L'IP dit <em>où on va</em>, la MAC dit <em>à qui on remet la trame maintenant</em>. Sur un long trajet, l'IP ne bouge pas et la MAC change à chaque routeur. Si tu sais expliquer ça avec la lettre et les facteurs, tu as compris l'essentiel.</p>
+<p>Et retiens la question que se pose toute machine avant d'émettre : « est-ce sur mon réseau ? ». La moitié des pannes de ton laboratoire viendront d'un masque ou d'une passerelle qui fausse cette réponse.</p></div>
+
+<div class="confusion"><p class="lab">Ne pas confondre</p>
+<div class="cpair">
+<div><h4>Adresse MAC</h4><p>Couche 2. Celle de la carte réseau, fixée par le constructeur. Sert à livrer la trame sur le réseau local. Change à chaque saut.</p></div>
+<div><h4>Adresse IP</h4><p>Couche 3. Donnée par l'administrateur ou le DHCP. Désigne la destination finale, même à l'autre bout du monde. Ne change pas en route.</p></div>
+</div>
+<p class="cline">La MAC livre au voisin, l'IP désigne le destinataire.</p></div>
+
+<div class="confusion"><p class="lab">Et celle-ci</p>
+<div class="cpair">
+<div><h4>Switch</h4><p>Lit les trames et les adresses MAC. Relie les machines d'un même réseau.</p></div>
+<div><h4>Routeur</h4><p>Lit les paquets et les adresses IP. Relie des réseaux différents.</p></div>
+</div>
+<p class="cline">Le switch reste dans le quartier, le routeur passe d'un quartier à l'autre.</p></div>
+
+<div class="warn"><p><b>Le lien avec la sécurité.</b> ARP n'a <strong>aucune authentification</strong> : n'importe quelle machine peut répondre « cette IP, c'est moi ». Un attaquant envoie de fausses réponses pour se faire passer pour la passerelle, et tout le trafic de ses voisins passe par lui : c'est l'<strong>usurpation ARP</strong> (ARP spoofing), base d'une attaque de l'homme du milieu. De même, une adresse MAC se change en une commande.</p>
+<p>Retenez la leçon : <strong>la couche 2 fait confiance à tout le monde</strong>. C'est précisément ce que le NAC vient corriger.</p></div>
+
+<h3>Les vidéos et lectures</h3>
+<ul>
+<li>Votre cours du semestre 1, chapitre 4 « Faire communiquer les machines entre elles, la couche 2 », puis le chapitre sur la couche 3 : relisez-les après cette page.</li>
+<li>Le cours gratuit d'OpenClassrooms <a href="https://openclassrooms.edu/en/courses/6944606-concevez-votre-reseau-tcp-ip">Concevez votre réseau TCP/IP</a>, en français, avec des vidéos et des exercices dans Packet Tracer. Pour cette étape : <a href="https://openclassrooms.edu/en/courses/6944606-concevez-votre-reseau-tcp-ip/7235400-identifiez-votre-machine-au-sein-d-un-reseau-local">Identifiez votre machine au sein d'un réseau local</a> (l'adresse MAC) et <a href="https://openclassrooms.edu/en/courses/6944606-concevez-votre-reseau-tcp-ip/7236448-initiez-la-communication">Initiez la communication</a>.</li>
+<li>Pour ARP en détail, le chapitre d'IT-Connect <a href="https://www.it-connect.fr/chapitres/a-la-decouverte-de-ladresse-ethernet-et-darp/">À la découverte de l'adresse Ethernet et d'ARP</a>.</li>
+</ul>
+
+<h3>Vérifie que tu as compris</h3>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 1</p>
+<p class="qcm-q">Quel équipement lit les adresses MAC pour faire suivre une trame ?</p>
+<button class="opt">Le routeur</button><button class="opt">Le switch</button><button class="opt">Le câble</button><button class="opt">Le serveur DHCP</button>
+<div class="qcm-exp">Le switch travaille en couche 2 : il lit la trame et son adresse MAC de destination. Le routeur, lui, lit le paquet et l'adresse IP.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 2</p>
+<p class="qcm-q">Que signifie l'adresse de destination <code>FF:FF:FF:FF:FF:FF</code> ?</p>
+<button class="opt">Une adresse invalide</button><button class="opt">L'adresse du routeur</button><button class="opt">Une machine éteinte</button><button class="opt">Toutes les machines du réseau local</button>
+<div class="qcm-exp">C'est l'adresse de diffusion : la trame est reçue par toutes les machines du réseau local. ARP l'utilise pour poser sa question.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 3</p>
+<p class="qcm-q">Un paquet traverse deux routeurs. Qu'est-ce qui change en route ?</p>
+<button class="opt">Les adresses MAC</button><button class="opt">Les adresses IP</button><button class="opt">Les deux</button><button class="opt">Rien</button>
+<div class="qcm-exp">À chaque saut, la trame est refaite avec les MAC du nouveau tronçon. L'IP source et l'IP destination restent celles des deux extrémités, comme l'adresse sur l'enveloppe.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 4</p>
+<p class="qcm-q">Le poste <code>10.10.20.50/24</code> veut joindre <code>10.10.10.10</code>. Vers quelle adresse MAC envoie-t-il sa trame ?</p>
+<button class="opt">Celle de 10.10.10.10</button><button class="opt">La diffusion FF:FF:FF:FF:FF:FF</button><button class="opt">Celle de sa passerelle 10.10.20.1</button><button class="opt">Sa propre adresse MAC</button>
+<div class="qcm-exp">Les deux adresses ne sont pas dans le même réseau (10.10.20.0 et 10.10.10.0). La trame va donc à la passerelle, et le paquet garde 10.10.10.10 comme destination.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 5</p>
+<p class="qcm-q">Comment part la <strong>question</strong> ARP « Qui a 10.10.20.1 ? » ?</p>
+<button class="opt">Directement vers la MAC de 10.10.20.1</button><button class="opt">En diffusion, vers toutes les machines du réseau local</button><button class="opt">Vers le serveur DNS</button><button class="opt">Vers le routeur, qui la relaie sur Internet</button>
+<div class="qcm-exp">L'émetteur ne connaît pas encore la MAC cherchée : il ne peut que demander à tout le monde. La réponse, elle, revient directement à l'émetteur.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 6</p>
+<p class="qcm-q">Dans une trame Ethernet, quelle valeur du champ Type annonce un message ARP ?</p>
+<button class="opt"><code>0x0800</code></button><button class="opt"><code>0x86DD</code></button><button class="opt"><code>0x888E</code></button><button class="opt"><code>0x0806</code></button>
+<div class="qcm-exp"><code>0x0806</code> pour ARP, <code>0x0800</code> pour IPv4, <code>0x86DD</code> pour IPv6. Et <code>0x888E</code> ? C'est EAPOL, le protocole du 802.1X : vous le retrouverez à l'étape NAC.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 7</p>
+<p class="qcm-q">Pourquoi l'usurpation ARP est-elle possible ?</p>
+<button class="opt">Parce qu'ARP accepte une réponse sans vérifier qui l'envoie</button><button class="opt">Parce qu'ARP est chiffré</button><button class="opt">Parce que les adresses IP sont publiques</button><button class="opt">Parce que le switch bloque les diffusions</button>
+<div class="qcm-exp">ARP n'a aucune authentification : la machine croit la réponse qu'elle reçoit. Un attaquant qui répond à la place de la passerelle détourne le trafic vers lui.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 8</p>
+<p class="qcm-q">Une machine a deux cartes réseau, une filaire et une Wi-Fi. Combien d'adresses MAC a-t-elle ?</p>
+<button class="opt">Une seule</button><button class="opt">Aucune, seulement une IP</button><button class="opt">Deux</button><button class="opt">Ça dépend du système</button>
+<div class="qcm-exp">L'adresse MAC est celle de la carte réseau, pas de la machine. Deux cartes, deux adresses.</div></div>
+
+<h3>La pratique dans Packet Tracer</h3>
+<p>Installez <a href="https://www.netacad.com/cisco-packet-tracer">Cisco Packet Tracer</a>, gratuit avec un compte Cisco Networking Academy. Prévoyez 40 minutes.</p>
+
+<div class="exo"><p class="exo-n">Partie A · Sur un même réseau · 15 min</p>
+<ol>
+<li>Posez un switch 2960 et deux PC, reliés par des câbles droits. Adresses : <code>PC0 = 192.168.1.10/24</code>, <code>PC1 = 192.168.1.20/24</code>.</li>
+<li>Passez en <strong>mode Simulation</strong> (en bas à droite), et dans les filtres ne gardez que <strong>ARP</strong> et <strong>ICMP</strong>.</li>
+<li>Depuis l'invite de commandes de PC0 : <code>ping 192.168.1.20</code>. Avancez événement par événement.</li>
+<li>Cliquez sur la première enveloppe ARP. Notez sa <strong>MAC destination</strong> : vous devez lire <code>FFFF.FFFF.FFFF</code>.</li>
+<li>Repassez en temps réel, puis tapez <code>arp -a</code> sur PC0. Comparez la MAC affichée avec celle de PC1 (onglet Config, interface FastEthernet0).</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie B · Vers un autre réseau · 20 min</p>
+<ol>
+<li>Ajoutez un routeur 2911, un second switch et un serveur. Interface du routeur côté PC : <code>192.168.1.1/24</code> ; côté serveur : <code>192.168.2.1/24</code>. Serveur : <code>192.168.2.10/24</code>, passerelle <code>192.168.2.1</code>. Activez les interfaces du routeur avec <code>no shutdown</code>.</li>
+<li>Donnez à PC0 la passerelle <code>192.168.1.1</code>.</li>
+<li>En mode Simulation : <code>ping 192.168.2.10</code> depuis PC0. <strong>Pour quelle IP PC0 pose-t-il sa question ARP ?</strong></li>
+<li>Ouvrez le paquet ICMP avant le routeur, puis après. Notez les MAC et les IP de chaque côté.</li>
+<li>Sur le routeur : <code>show arp</code>. Que contient sa table ?</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie C · Cassez-le · 5 min</p>
+<ol>
+<li>Donnez à PC0 une passerelle fausse, <code>192.168.1.254</code>. Le ping vers PC1 marche-t-il encore ? Et vers le serveur ?</li>
+<li>Remettez la bonne passerelle, puis tapez <code>shutdown</code> sur l'interface du routeur côté PC. Que montre le mode Simulation ?</li>
+</ol>
+<details><summary>Ce que vous devez pouvoir expliquer</summary>
+<div class="copie"><p class="lab">Correction</p>
+<p><u>Partie B.</u> PC0 demande la MAC de <code>192.168.1.1</code>, sa passerelle, et non celle du serveur : le serveur est sur un autre réseau. Avant le routeur, la trame va de la MAC de PC0 à celle du routeur ; après, de la MAC du routeur à celle du serveur. Les IP restent <code>192.168.1.10 → 192.168.2.10</code> d'un bout à l'autre. La table du routeur contient les MAC de PC0 et du serveur, apprises en route.</p>
+<p><u>C.1.</u> Le ping vers PC1 marche : même réseau, la passerelle ne sert pas. Le ping vers le serveur échoue : la question ARP pour <code>192.168.1.254</code> reste sans réponse, la trame ne peut pas être construite.</p>
+<p><u>C.2.</u> Même symptôme : l'interface éteinte ne répond plus à ARP. Une panne de passerelle se voit toujours de la même façon, une question ARP qui reste sans réponse.</p></div></details></div>
+
+<div class="warn"><p><b>Ce qui sert au NAC.</b> Les messages du 802.1X circulent dans des trames EAPOL (type <code>0x888E</code>), <strong>en couche 2, sans aucune adresse IP</strong>. C'est pour cela que le NAC peut décider avant même que la machine ait une adresse. Et le repli MAB identifie un équipement par sa seule adresse MAC, qui se falsifie en une commande : vous savez maintenant pourquoi c'est faible.</p></div>
+
+<div class="fiche" data-bloc="general"><p class="lab">La fiche</p><dl>
+<dt>Couche 2</dt><dd>La <strong>trame</strong>, l'<strong>adresse MAC</strong> (48 bits, celle de la carte réseau), lue par le <strong>switch</strong>. Diffusion : <code>FF:FF:FF:FF:FF:FF</code>.</dd>
+<dt>Couche 3</dt><dd>Le <strong>paquet</strong>, l'<strong>adresse IP</strong> et son masque, lus par le <strong>routeur</strong>.</dd>
+<dt>La règle d'or</dt><dd>Même réseau : trame vers la MAC de la destination. Autre réseau : trame vers la MAC de la passerelle. Les MAC changent à chaque saut, les IP non.</dd>
+<dt>ARP</dt><dd>Trouve la MAC d'une IP : question en diffusion, réponse directe, mémorisée dans la table ARP. Aucune authentification, d'où l'usurpation ARP.</dd>
+<dt>Ne pas confondre</dt><dd>MAC et IP : le voisin à qui on remet, le destinataire final. Switch et routeur : dans le réseau, entre réseaux.</dd>
+</dl></div>
+</div></section>
+
 <section class="lesson" id="fil" data-min="12" data-bloc="general" data-part="Vue d'ensemble" data-title="Le fil conducteur" hidden>
 <header class="lhead"><p class="eyebrow">Vue d'ensemble · Étape 1 sur 18<span class="meta">12 min</span></p><h2>Le fil conducteur</h2></header>
 <div class="lbody">
@@ -1102,6 +1283,53 @@ SEQ.lateral = (function(){
       s+='<line x1="80" y1="'+ROW[3]+'" x2="'+(B[4].x-6)+'" y2="'+ROW[3]+'" stroke="var(--c5)" stroke-width="2" marker-end="url(#lg)"/>'+
          '<text x="'+((80+B[4].x)/2)+'" y="'+(ROW[3]-7)+'" text-anchor="middle" font-size="11" fill="var(--c5)">autorisé : DNS, Kerberos, LDAP, SMB</text>';
     }
+    return s+'</svg>';
+  }
+  return {steps:steps,draw:draw};
+})();
+
+SEQ.arp = (function(){
+  var N={a:{x:80,n:"PC A",s:"192.168.1.10"},b:{x:250,n:"PC B",s:"192.168.1.20"},
+         r:{x:440,n:"Routeur",s:".1.1 | .2.1"},v:{x:630,n:"Serveur",s:"192.168.2.10"}};
+  var steps=[
+   {t:"Deux réseaux, un routeur",d:"A et B sont sur 192.168.1.0/24. Le serveur est sur 192.168.2.0/24. Le routeur relie les deux. Les tables ARP sont vides."},
+   {t:"A veut joindre B : est-ce sur mon réseau ?",d:"A applique son masque /24 : 192.168.1.20 est dans 192.168.1.0. Même réseau, donc la trame ira directement à B. Mais A ne connaît pas la MAC de B."},
+   {t:"Question ARP en diffusion",d:"« Qui a 192.168.1.20 ? Répondez à 192.168.1.10. » Destination <code>FF:FF:FF:FF:FF:FF</code> : toutes les machines du réseau la reçoivent, le routeur aussi."},
+   {t:"Réponse directe",d:"Seul B répond, et directement à A : « 192.168.1.20, c'est moi, voici ma MAC. » A l'inscrit dans sa table ARP."},
+   {t:"Le ping part",d:"Trame : MAC de A vers MAC de B. Paquet : 192.168.1.10 vers 192.168.1.20."},
+   {t:"A veut joindre le serveur",d:"192.168.2.10 n'est pas dans 192.168.1.0 : autre réseau. A demandera donc la MAC de sa <b>passerelle</b> 192.168.1.1, pas celle du serveur."},
+   {t:"ARP pour la passerelle",d:"Question en diffusion pour 192.168.1.1, réponse du routeur. A envoie sa trame à la MAC du routeur, avec dans le paquet l'IP du serveur."},
+   {t:"Le routeur refait la trame",d:"Côté serveur, nouvelle trame : MAC du routeur vers MAC du serveur (trouvée par ARP à son tour). Le paquet, lui, n'a pas changé : 192.168.1.10 vers 192.168.2.10."}
+  ];
+  var arrows={2:[["a","b","ARP : qui a .1.20 ?",1],["a","r","diffusion",1]],3:[["b","a","ARP : c'est moi",0]],4:[["a","b","ICMP",0]],
+              6:[["a","r","trame vers MAC routeur",0]],7:[["a","r","IP dst 2.10",0],["r","v","trame vers MAC serveur",0]]};
+  var notes={0:["Table ARP de A : vide"],1:["192.168.1.20 &amp; 255.255.255.0 = 192.168.1.0","= réseau de A : livraison directe"],
+             2:["MAC dst FF:FF:FF:FF:FF:FF · Type 0x0806"],3:["Table ARP de A : 192.168.1.20 → MAC de B"],
+             4:["MAC : A → B    IP : 192.168.1.10 → 192.168.1.20"],5:["192.168.2.10 &amp; 255.255.255.0 = 192.168.2.0","≠ réseau de A : passer par la passerelle"],
+             6:["MAC : A → routeur    IP : 192.168.1.10 → 192.168.2.10"],7:["MAC : routeur → serveur    IP : 192.168.1.10 → 192.168.2.10","Les MAC ont changé, les IP non"]};
+  function box(k,on){ var b=N[k];
+    return '<g><rect x="'+(b.x-62)+'" y="30" width="124" height="58" rx="6" fill="var(--surface)" stroke="'+(on?'var(--c1)':'var(--line)')+'" stroke-width="'+(on?2.2:1.25)+'"/>'+
+      '<text x="'+b.x+'" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+b.n+'</text>'+
+      '<text x="'+b.x+'" y="74" text-anchor="middle" font-size="11" fill="var(--muted)">'+b.s+'</text></g>'; }
+  function draw(i){
+    var s='<svg viewBox="0 0 716 300" role="img" aria-label="Resolution ARP sur un reseau puis vers un autre reseau" style="width:100%;height:auto" font-family="Source Sans 3, sans-serif">'+
+      '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--c1)"/></marker>'+
+      '<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--c5)"/></marker></defs>';
+    s+='<rect x="12" y="14" width="502" height="88" rx="8" fill="none" stroke="var(--c3)" stroke-dasharray="5 4"/><text x="20" y="116" font-size="11" fill="var(--c3)">réseau 192.168.1.0/24</text>';
+    s+='<rect x="410" y="8" width="296" height="100" rx="8" fill="none" stroke="var(--c4)" stroke-dasharray="5 4"/><text x="600" y="122" font-size="11" fill="var(--c4)">réseau 192.168.2.0/24</text>';
+    var act=(arrows[i]||[]), on={};
+    act.forEach(function(a){ on[a[0]]=1; on[a[1]]=1; });
+    ["a","b","r","v"].forEach(function(k){ s+=box(k,!!on[k]); });
+    act.forEach(function(a,j){
+      var x1=N[a[0]].x, x2=N[a[1]].x, y=150+j*34, col=a[3]?'var(--c1)':'var(--c5)', m=a[3]?'ar':'ag';
+      var d=x2>x1?1:-1;
+      s+='<line x1="'+(x1+d*8)+'" y1="'+y+'" x2="'+(x2-d*8)+'" y2="'+y+'" stroke="'+col+'" stroke-width="2"'+(a[3]?' stroke-dasharray="6 4"':'')+' marker-end="url(#'+m+')"/>'+
+         '<text x="'+((x1+x2)/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+col+'">'+a[2]+'</text>';
+    });
+    s+='<rect x="40" y="226" width="636" height="64" rx="6" fill="var(--term-bg)" stroke="var(--line)"/>';
+    (notes[i]||[]).forEach(function(l,k){
+      s+='<text x="58" y="'+(252+k*24)+'" font-size="13" font-family="ui-monospace, Consolas, monospace" fill="'+(k===0?'var(--term-fg)':'var(--term-y)')+'">'+l+'</text>';
+    });
     return s+'</svg>';
   }
   return {steps:steps,draw:draw};

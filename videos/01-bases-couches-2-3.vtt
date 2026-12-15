@@ -1,0 +1,349 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:04.959
+Tu tapes ping, tu appuies sur Entrée, et une seconde plus tard la réponse revient.
+
+2
+00:00:05.409 --> 00:00:08.151
+Mais comment ce message a-t-il trouvé la bonne machine,
+
+3
+00:00:08.151 --> 00:00:09.697
+parmi toutes celles du réseau ?
+
+4
+00:00:10.147 --> 00:00:13.086
+Dans cette vidéo, on suit un message trame par trame.
+
+5
+00:00:13.086 --> 00:00:16.248
+Tu vas voir que deux adresses suffisent à tout expliquer.
+
+6
+00:00:18.398 --> 00:00:19.719
+Commençons par une image.
+
+7
+00:00:19.719 --> 00:00:23.155
+Tu envoies une lettre à un ami qui habite dans un autre quartier.
+
+8
+00:00:23.605 --> 00:00:25.642
+Son adresse est écrite sur l'enveloppe,
+
+9
+00:00:25.642 --> 00:00:28.149
+et elle ne change jamais pendant tout le trajet.
+
+10
+00:00:28.599 --> 00:00:30.882
+Pourtant, la lettre passe de main en main :
+
+11
+00:00:30.882 --> 00:00:35.341
+ton facteur la remet au centre de tri, qui la confie au facteur de l'autre quartier.
+
+12
+00:00:35.791 --> 00:00:38.634
+En réseau, l'adresse sur l'enveloppe, c'est l'adresse IP.
+
+13
+00:00:38.634 --> 00:00:42.127
+Et la main à qui l'on remet la lettre maintenant, c'est l'adresse MAC.
+
+14
+00:00:44.277 --> 00:00:46.274
+Le réseau est organisé en couches.
+
+15
+00:00:46.274 --> 00:00:48.330
+Pour ce semestre, quatre suffisent.
+
+16
+00:00:48.780 --> 00:00:52.566
+La couche deux, la liaison, transporte des trames, avec l'adresse MAC.
+
+17
+00:00:52.566 --> 00:00:54.135
+C'est elle que lit le switch.
+
+18
+00:00:54.585 --> 00:00:58.363
+La couche trois, le réseau, transporte des paquets, avec l'adresse IP.
+
+19
+00:00:58.363 --> 00:00:59.982
+C'est elle que lit le routeur.
+
+20
+00:01:00.432 --> 00:01:02.651
+Et chaque couche emballe celle du dessus :
+
+21
+00:01:02.651 --> 00:01:06.139
+le segment entre dans le paquet, et le paquet entre dans la trame.
+
+22
+00:01:06.139 --> 00:01:07.301
+C'est l'encapsulation.
+
+23
+00:01:09.451 --> 00:01:13.142
+L'adresse MAC, c'est l'adresse de la carte réseau, pas de l'ordinateur.
+
+24
+00:01:13.592 --> 00:01:18.989
+Un ordinateur avec une carte filaire et une carte Wi-Fi a donc deux adresses MAC.
+
+25
+00:01:19.439 --> 00:01:22.915
+Elle fait quarante-huit bits, écrits en six octets hexadécimaux.
+
+26
+00:01:22.915 --> 00:01:26.010
+Les trois premiers désignent le constructeur de la carte.
+
+27
+00:01:26.460 --> 00:01:29.903
+Et une adresse est spéciale : FF partout. C'est la diffusion :
+
+28
+00:01:29.903 --> 00:01:33.180
+la trame est reçue par toutes les machines du réseau local.
+
+29
+00:01:35.330 --> 00:01:37.570
+Voici une trame Ethernet, champ par champ.
+
+30
+00:01:38.020 --> 00:01:42.564
+D'abord l'adresse MAC de destination, puis celle de la source : six octets chacune.
+
+31
+00:01:43.014 --> 00:01:46.873
+Ensuite le type, qui dit ce que transporte la trame :
+
+32
+00:01:46.873 --> 00:01:51.825
+0x0800 pour un paquet IP version quatre, 0x0806 pour un message ARP.
+
+33
+00:01:52.275 --> 00:01:56.356
+Puis les données, et à la fin un contrôle qui permet de détecter une erreur.
+
+34
+00:01:56.356 --> 00:01:58.397
+Une trame abîmée est simplement jetée.
+
+35
+00:02:00.547 --> 00:02:05.497
+L'adresse IP, elle, est donnée par l'administrateur, ou par un serveur DHCP.
+
+36
+00:02:05.947 --> 00:02:08.722
+Avec son masque, /24, elle dit deux choses :
+
+37
+00:02:08.722 --> 00:02:13.200
+le réseau auquel appartient la machine, et qui elle est dans ce réseau.
+
+38
+00:02:13.650 --> 00:02:18.341
+Ici, les trois premiers nombres forment le réseau, 192.168.1.
+
+39
+00:02:18.341 --> 00:02:20.647
+Le dernier désigne la machine.
+
+40
+00:02:22.797 --> 00:02:27.067
+Avant d'envoyer quoi que ce soit, une machine se pose toujours la même question :
+
+41
+00:02:27.067 --> 00:02:29.176
+la destination est-elle sur mon réseau ?
+
+42
+00:02:29.626 --> 00:02:33.701
+Si oui, la trame part directement vers l'adresse MAC de la destination.
+
+43
+00:02:34.151 --> 00:02:38.821
+Si non, la trame part vers l'adresse MAC de la passerelle, c'est-à-dire du routeur.
+
+44
+00:02:38.821 --> 00:02:43.153
+Mais l'adresse IP de destination, elle, reste celle de la destination finale.
+
+45
+00:02:45.303 --> 00:02:47.196
+Passons à la pratique.
+
+46
+00:02:47.196 --> 00:02:49.520
+A veut envoyer un ping à B.
+
+47
+00:02:49.520 --> 00:02:52.962
+Les deux sont sur le réseau 192.168.1.0.
+
+48
+00:02:53.412 --> 00:02:55.558
+A applique son masque : même réseau.
+
+49
+00:02:55.558 --> 00:02:57.705
+Il lui faut donc l'adresse MAC de B.
+
+50
+00:02:57.705 --> 00:03:00.089
+Il regarde sa table ARP : elle est vide.
+
+51
+00:03:00.539 --> 00:03:06.046
+Alors A pose la question à tout le monde, en diffusion :
+
+52
+00:03:06.046 --> 00:03:08.995
+qui a l'adresse 192.168.1.20 ?
+
+53
+00:03:08.995 --> 00:03:11.355
+Répondez à 192.168.1.10.
+
+54
+00:03:11.805 --> 00:03:14.182
+Le switch copie cette trame sur tous ses ports.
+
+55
+00:03:14.182 --> 00:03:16.307
+Tout le monde la reçoit, le routeur aussi.
+
+56
+00:03:16.757 --> 00:03:19.726
+Seul B répond, et directement à A :
+
+57
+00:03:19.726 --> 00:03:23.967
+192.168.1.20, c'est moi, et voici mon adresse MAC.
+
+58
+00:03:24.417 --> 00:03:26.620
+A note la réponse dans sa table ARP.
+
+59
+00:03:26.620 --> 00:03:30.476
+Maintenant, il peut fabriquer sa trame, et le ping part vers B.
+
+60
+00:03:32.626 --> 00:03:38.429
+Maintenant, A veut joindre le serveur, à l'adresse 192.168.2.10.
+
+61
+00:03:38.879 --> 00:03:40.147
+Ce n'est pas son réseau.
+
+62
+00:03:40.147 --> 00:03:42.314
+Donc A ne cherche pas la MAC du serveur :
+
+63
+00:03:42.314 --> 00:03:44.745
+il cherche celle de sa passerelle, le routeur.
+
+64
+00:03:45.195 --> 00:03:49.029
+Question ARP pour 192.168.1.1, réponse du routeur.
+
+65
+00:03:49.029 --> 00:03:55.393
+A envoie alors sa trame à la MAC du routeur, avec, dans le paquet, l'IP du serveur.
+
+66
+00:03:55.843 --> 00:03:58.728
+Le routeur ouvre la trame, lit l'IP de destination,
+
+67
+00:03:58.728 --> 00:04:01.670
+et fabrique une nouvelle trame pour l'autre réseau :
+
+68
+00:04:01.670 --> 00:04:03.480
+de sa MAC vers celle du serveur.
+
+69
+00:04:03.930 --> 00:04:06.420
+Regarde bien : les adresses MAC ont changé.
+
+70
+00:04:06.420 --> 00:04:08.736
+Les adresses IP, elles, n'ont pas bougé.
+
+71
+00:04:08.736 --> 00:04:11.226
+C'est exactement la lettre et les facteurs.
+
+72
+00:04:13.376 --> 00:04:15.807
+Un détail change tout pour la sécurité :
+
+73
+00:04:15.807 --> 00:04:17.813
+ARP ne vérifie jamais qui répond.
+
+74
+00:04:18.263 --> 00:04:23.159
+Un attaquant peut donc répondre à la place de la passerelle :
+
+75
+00:04:23.159 --> 00:04:25.005
+192.168.1.1, c'est moi.
+
+76
+00:04:25.455 --> 00:04:28.870
+A le croit, et envoie désormais tout son trafic à l'attaquant,
+
+77
+00:04:28.870 --> 00:04:30.852
+qui le lit avant de le faire suivre.
+
+78
+00:04:30.852 --> 00:04:34.543
+C'est l'usurpation ARP, la base d'une attaque de l'homme du milieu.
+
+79
+00:04:34.993 --> 00:04:38.167
+Retiens-le : la couche deux fait confiance à tout le monde.
+
+80
+00:04:38.167 --> 00:04:42.417
+C'est précisément ce que le contrôle d'accès au réseau, le NAC, vient corriger.
+
+81
+00:04:44.567 --> 00:04:45.399
+Résumons.
+
+82
+00:04:45.849 --> 00:04:50.137
+L'adresse MAC livre la trame au voisin, sur le réseau local. Le switch la lit.
+
+83
+00:04:50.587 --> 00:04:53.102
+L'adresse IP désigne le destinataire final.
+
+84
+00:04:53.102 --> 00:04:56.027
+Le routeur la lit, et elle ne change pas en route.
+
+85
+00:04:56.477 --> 00:05:00.146
+ARP fait le lien entre les deux, en posant sa question à tout le monde.
+
+86
+00:05:00.596 --> 00:05:04.199
+À toi maintenant : ouvre Packet Tracer, passe en mode simulation,
+
+87
+00:05:04.199 --> 00:05:06.804
+et regarde tout cela se produire sous tes yeux.
