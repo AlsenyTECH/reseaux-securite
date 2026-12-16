@@ -217,6 +217,7 @@ def produire(scenes, sortie, kokoro_dir, prononce=(), apercu=None):
             morceaux = (phrases_par_mots(sc['audio'], mots, sc['phrases'], hz) if os.path.exists(mots)
                         else phrases_enregistrees(sc['audio'], sc['phrases'], hz, prononce))
             for texte, son in zip(sc['phrases'], morceaux):
+                son = fondu(son, hz)
                 d = len(son) / hz
                 ph.append((t - debut_sc, t - debut_sc + d)); cues.append((t, d, texte))
                 sons.append(son); t += d
@@ -370,8 +371,32 @@ def phrases_enregistrees(chemin, phrases, hz, prononce=()):
     for i in range(n - 2, -1, -1):
         choix.append(internes[j]); j = prec[i][j]
     choix.reverse()
-    bornes = [d0] + [x for a, b in choix for x in (a, b)] + [d1]
+    # chaque coupe glisse dans la pause jusqu'au calme, pour ne couper ni une attaque ni une fin de mot
+    bornes = [bord_calme(son, hz, d0, -1, max(0.0, d0 - 0.15))]
+    for a, b in choix:
+        m = (a + b) / 2
+        bornes += [bord_calme(son, hz, a, +1, m), bord_calme(son, hz, b, -1, m)]
+    bornes.append(bord_calme(son, hz, d1, +1, min(tot, d1 + 0.35)))
     return [son[int(bornes[2 * i] * hz):int(bornes[2 * i + 1] * hz)] for i in range(n)]
+
+def fondu(son, hz, entree=0.025, sortie=0.045):
+    """Entrée et sortie en douceur (demi-cosinus) : un morceau ne commence ni ne finit sur un son coupé net."""
+    import numpy as np
+    son = son.copy(); a, b = int(entree * hz), int(sortie * hz)
+    if len(son) > a + b:
+        son[:a] *= 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, a))
+        son[-b:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, b))
+    return son
+
+def bord_calme(son, hz, t, sens, limite, seuil_db=-50.0, pas=0.01):
+    """À partir de t, avance (sens=+1) ou recule (sens=-1) jusqu'au premier endroit calme, sans passer limite."""
+    import numpy as np
+    n = int(pas * hz)
+    while (t < limite if sens > 0 else t > limite):
+        i = int(t * hz); bloc = son[max(0, i - n // 2):i + n // 2]
+        if len(bloc) == 0 or 20 * np.log10(np.sqrt((bloc ** 2).mean()) + 1e-9) < seuil_db: return t
+        t += sens * pas
+    return limite
 
 def phrases_par_mots(chemin, fichier_mots, phrases, hz):
     """Coupe la piste d'une scène avec les repères mot par mot de la synthèse (JSON : texte, mots[{text, start, end}]).
@@ -384,9 +409,16 @@ def phrases_par_mots(chemin, fichier_mots, phrases, hz):
     mots = [m for m in d['mots'] if m.get('type', 'word') == 'word']
     if len(paras) != len(phrases) or sum(len(p.split()) for p in paras) != len(mots):
         raise SystemExit('%s : repères et texte ne correspondent pas' % fichier_mots)
-    res, i = [], 0
+    res, i, tot = [], 0, len(son) / hz
     for p in paras:
         n = len(p.split())
-        a = max(0.0, mots[i]['start'] - 0.04); b = min(len(son) / hz, mots[i + n - 1]['end'] + 0.10)
+        avant = mots[i - 1]['end'] if i > 0 else 0.0
+        apres = mots[i + n]['start'] if i + n < len(mots) else tot
+        # le morceau s'arrête dans le calme : ni attaque ni fin de mot coupée net
+        debut, fin = mots[i]['start'], mots[i + n - 1]['end']
+        lim_a = max((avant + debut) / 2, debut - 0.15, 0.0)
+        lim_b = min((fin + apres) / 2, fin + 0.35, tot)
+        a = bord_calme(son, hz, max(lim_a, debut - 0.02), -1, lim_a)
+        b = bord_calme(son, hz, min(lim_b, fin + 0.04), +1, lim_b)
         res.append(son[int(a * hz):int(b * hz)]); i += n
     return res

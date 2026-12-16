@@ -1,301 +1,301 @@
 WEBVTT
 
 1
-00:00:00.500 --> 00:00:02.540
+00:00:00.500 --> 00:00:02.630
 Bienvenue dans la deuxième étape des bases.
 
 2
-00:00:02.990 --> 00:00:07.800
+00:00:03.080 --> 00:00:07.930
 Aujourd'hui, on ouvre la boîte qui relie toutes les machines d'un réseau local : le switch.
 
 3
-00:00:08.250 --> 00:00:12.336
+00:00:08.380 --> 00:00:12.487
 À la fin de cette vidéo, tu sauras comment il apprend où se trouve chaque machine,
 
 4
-00:00:12.336 --> 00:00:13.980
+00:00:12.487 --> 00:00:14.140
 et ce qu'il fait de chaque trame.
 
 5
-00:00:14.430 --> 00:00:19.220
+00:00:14.590 --> 00:00:19.390
 Et tu verras pourquoi son port est le premier endroit où l'on contrôle qui entre sur le réseau.
 
 6
-00:00:21.370 --> 00:00:23.380
+00:00:21.540 --> 00:00:23.630
 Avant le switch, il y avait le hub.
 
 7
-00:00:23.830 --> 00:00:25.572
+00:00:24.080 --> 00:00:25.905
 Le hub est un simple répéteur :
 
 8
-00:00:25.572 --> 00:00:28.830
+00:00:25.905 --> 00:00:29.320
 tout ce qui entre par un port ressort par tous les autres.
 
 9
-00:00:29.280 --> 00:00:31.450
+00:00:29.770 --> 00:00:32.060
 Chaque machine voit donc le trafic des autres.
 
 10
-00:00:31.900 --> 00:00:35.810
+00:00:32.510 --> 00:00:36.500
 Le switch, lui, lit l'adresse MAC de destination de chaque trame.
 
 11
-00:00:36.260 --> 00:00:39.240
+00:00:36.950 --> 00:00:40.020
 Il l'envoie seulement sur le port où se trouve cette machine.
 
 12
-00:00:39.690 --> 00:00:42.077
+00:00:40.470 --> 00:00:42.912
 C'est la différence entre crier dans une salle,
 
 13
-00:00:42.077 --> 00:00:44.870
+00:00:42.912 --> 00:00:45.770
 et passer par un huissier qui sait où chacun est assis.
 
 14
-00:00:47.020 --> 00:00:49.980
+00:00:47.920 --> 00:00:50.950
 Pour savoir où envoyer, le switch tient une table.
 
 15
-00:00:50.430 --> 00:00:53.970
+00:00:51.400 --> 00:00:55.000
 À chaque adresse MAC, il associe le port derrière lequel elle se trouve.
 
 16
-00:00:54.420 --> 00:00:56.390
+00:00:55.450 --> 00:00:57.490
 Au démarrage, cette table est vide.
 
 17
-00:00:56.840 --> 00:00:58.730
+00:00:57.940 --> 00:00:59.890
 Il la remplit avec une règle simple.
 
 18
-00:00:59.180 --> 00:01:00.630
+00:01:00.340 --> 00:01:01.870
 Il apprend avec la source.
 
 19
-00:01:01.080 --> 00:01:02.980
+00:01:02.320 --> 00:01:04.260
 Et il décide avec la destination.
 
 20
-00:01:05.130 --> 00:01:06.070
+00:01:06.410 --> 00:01:07.450
 Regardons-le faire.
 
 21
-00:01:06.520 --> 00:01:08.890
+00:01:07.900 --> 00:01:10.400
 PC1 envoie une trame à PC3.
 
 22
-00:01:09.340 --> 00:01:13.440
+00:01:10.850 --> 00:01:15.010
 La trame entre par le port 1, avec l'adresse MAC source de PC1.
 
 23
-00:01:13.890 --> 00:01:17.190
+00:01:15.460 --> 00:01:18.840
 Le switch note : PC1 est derrière le port 1.
 
 24
-00:01:17.640 --> 00:01:19.678
+00:01:19.290 --> 00:01:21.540
 Il cherche ensuite PC3 dans sa table.
 
 25
-00:01:19.678 --> 00:01:21.220
+00:01:21.540 --> 00:01:22.940
 Il ne le connaît pas encore.
 
 26
-00:01:21.670 --> 00:01:25.680
+00:01:23.390 --> 00:01:27.570
 Alors il envoie la trame sur tous les autres ports. C'est l'inondation.
 
 27
-00:01:27.830 --> 00:01:32.660
+00:01:29.720 --> 00:01:34.630
 PC2 et PC4 reçoivent la trame, voient qu'elle n'est pas pour eux, et l'ignorent.
 
 28
-00:01:33.110 --> 00:01:34.880
+00:01:35.080 --> 00:01:36.930
 PC3 la reçoit, et répond.
 
 29
-00:01:35.330 --> 00:01:38.939
+00:01:37.380 --> 00:01:40.691
 Sa réponse entre par le port 3. Le switch apprend :
 
 30
-00:01:38.939 --> 00:01:40.850
+00:01:40.691 --> 00:01:43.040
 PC3 est derrière le port 3.
 
 31
-00:01:41.300 --> 00:01:44.070
+00:01:43.490 --> 00:01:46.330
 Cette fois, il connaît la destination : PC1.
 
 32
-00:01:44.520 --> 00:01:47.470
+00:01:46.780 --> 00:01:49.790
 Il envoie la réponse sur le port 1, et seulement sur lui.
 
 33
-00:01:47.920 --> 00:01:51.620
+00:01:50.240 --> 00:01:54.020
 À partir de maintenant, PC1 et PC3 se parlent directement.
 
 34
-00:01:53.770 --> 00:01:55.270
+00:01:56.170 --> 00:01:57.710
 Retiens les quatre décisions.
 
 35
-00:01:55.720 --> 00:01:59.100
+00:01:58.160 --> 00:02:01.730
 Destination connue : le switch transfère sur un seul port.
 
 36
-00:01:59.550 --> 00:02:00.920
+00:02:02.180 --> 00:02:03.659
 Destination inconnue : il inonde.
 
 37
-00:02:01.370 --> 00:02:05.260
+00:02:04.109 --> 00:02:08.069
 Adresse de diffusion, celle qui ne contient que des F : il inonde aussi.
 
 38
-00:02:05.710 --> 00:02:10.090
+00:02:08.519 --> 00:02:12.949
 Destination derrière le port d'arrivée : il jette la trame. C'est le filtrage.
 
 39
-00:02:10.540 --> 00:02:13.585
+00:02:13.399 --> 00:02:16.484
 Et une entrée qui ne sert plus s'efface toute seule,
 
 40
-00:02:13.585 --> 00:02:16.630
+00:02:16.484 --> 00:02:19.569
 au bout de trois cents secondes sur un switch Cisco.
 
 41
-00:02:18.780 --> 00:02:20.860
+00:02:21.719 --> 00:02:23.899
 Deux mots du semestre un reviennent ici.
 
 42
-00:02:21.310 --> 00:02:22.762
+00:02:24.349 --> 00:02:25.827
 Le domaine de collision :
 
 43
-00:02:22.762 --> 00:02:24.620
+00:02:25.827 --> 00:02:27.719
 chaque port du switch a le sien.
 
 44
-00:02:25.070 --> 00:02:26.425
+00:02:28.169 --> 00:02:29.555
 Le domaine de diffusion :
 
 45
-00:02:26.425 --> 00:02:28.160
+00:02:29.555 --> 00:02:31.329
 tout le switch n'en forme qu'un.
 
 46
-00:02:28.610 --> 00:02:32.791
+00:02:31.779 --> 00:02:36.009
 Un switch de vingt-quatre ports, c'est donc vingt-quatre domaines de collision,
 
 47
-00:02:32.791 --> 00:02:34.590
+00:02:36.009 --> 00:02:37.829
 mais un seul domaine de diffusion.
 
 48
-00:02:35.040 --> 00:02:38.441
+00:02:38.279 --> 00:02:41.743
 Pour couper la diffusion, il faut un routeur, ou des VLAN.
 
 49
-00:02:38.441 --> 00:02:39.790
+00:02:41.743 --> 00:02:43.049
 C'est l'étape suivante.
 
 50
-00:02:41.940 --> 00:02:43.530
+00:02:45.199 --> 00:02:46.869
 Un port de switch a deux modes.
 
 51
-00:02:43.980 --> 00:02:48.220
+00:02:47.319 --> 00:02:51.629
 En mode accès, il est branché à une machine, et il appartient à un seul VLAN.
 
 52
-00:02:48.670 --> 00:02:52.940
+00:02:52.079 --> 00:02:56.459
 En mode trunk, il relie deux switchs, et il transporte plusieurs VLAN.
 
 53
-00:02:53.390 --> 00:02:56.952
+00:02:56.909 --> 00:03:00.530
 Chaque trame y porte alors une petite étiquette de quatre octets,
 
 54
-00:02:56.952 --> 00:02:58.870
+00:03:00.530 --> 00:03:02.479
 la norme huit cent deux point un Q.
 
 55
-00:02:59.320 --> 00:03:02.160
+00:03:02.929 --> 00:03:05.879
 Cette étiquette dit à quel VLAN la trame appartient.
 
 56
-00:03:04.310 --> 00:03:06.100
+00:03:08.029 --> 00:03:09.879
 Maintenant, le côté sécurité.
 
 57
-00:03:06.550 --> 00:03:08.700
+00:03:10.329 --> 00:03:12.599
 La table du switch a une taille limitée.
 
 58
-00:03:09.150 --> 00:03:12.717
+00:03:13.049 --> 00:03:16.695
 Un attaquant branché sur un port peut envoyer des milliers de trames,
 
 59
-00:03:12.717 --> 00:03:14.630
+00:03:16.695 --> 00:03:18.649
 avec de fausses adresses MAC sources.
 
 60
-00:03:15.080 --> 00:03:19.800
+00:03:19.099 --> 00:03:23.919
 La table se remplit. Le switch ne peut plus rien apprendre, alors il inonde tout.
 
 61
-00:03:20.250 --> 00:03:23.720
+00:03:24.369 --> 00:03:27.879
 Et l'attaquant reçoit le trafic des autres, comme sur un vieux hub.
 
 62
-00:03:25.870 --> 00:03:28.180
+00:03:30.029 --> 00:03:32.509
 La parade s'appelle la sécurité de port.
 
 63
-00:03:28.630 --> 00:03:32.260
+00:03:32.959 --> 00:03:36.609
 On dit au switch : sur ce port, une seule adresse MAC est autorisée.
 
 64
-00:03:32.710 --> 00:03:34.370
+00:03:37.059 --> 00:03:38.799
 S'il en voit une autre, il réagit.
 
 65
-00:03:34.820 --> 00:03:37.070
+00:03:39.249 --> 00:03:41.579
 En mode protect, il jette les trames en trop.
 
 66
-00:03:37.520 --> 00:03:40.780
+00:03:42.029 --> 00:03:45.379
 En mode restrict, il les jette, et il le note dans son journal.
 
 67
-00:03:41.230 --> 00:03:44.600
+00:03:45.829 --> 00:03:49.349
 En mode shutdown, le réglage par défaut, il coupe le port.
 
 68
-00:03:46.750 --> 00:03:47.260
+00:03:51.499 --> 00:03:52.129
 Résumons.
 
 69
-00:03:47.710 --> 00:03:51.760
+00:03:52.579 --> 00:03:56.889
 Le switch apprend avec la source, et décide avec la destination.
 
 70
-00:03:52.210 --> 00:03:54.720
+00:03:57.339 --> 00:03:59.989
 Il coupe les collisions, mais pas la diffusion.
 
 71
-00:03:55.170 --> 00:03:58.030
+00:04:00.439 --> 00:04:03.399
 Et son port est le premier endroit où l'on peut dire non.
 
 72
-00:03:58.480 --> 00:04:02.700
+00:04:03.849 --> 00:04:08.209
 La sécurité de port le fait avec une adresse MAC, qui se falsifie facilement.
 
 73
-00:04:03.150 --> 00:04:06.761
+00:04:08.659 --> 00:04:12.306
 Le NAC et le huit cent deux point un X, qu'on verra plus loin,
 
 74
-00:04:06.761 --> 00:04:09.090
+00:04:12.306 --> 00:04:14.659
 le font avec une vraie authentification.
 
 75
-00:04:09.540 --> 00:04:11.800
+00:04:15.109 --> 00:04:17.369
 Dans l'étape suivante : les VLAN.
