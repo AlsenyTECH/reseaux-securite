@@ -15,7 +15,7 @@ Une vidéo peut aussi prendre une voix enregistrée à part, un fichier par scè
 (`b2_switch.py`, texte dans `b2_texte.py`). Le moteur ramène le volume à -16 LUFS, repère les pauses et coupe chaque
 enregistrement en ses phrases, pour caler animations et sous-titres. Quand un fichier `NN.mots.json` accompagne la piste (texte, un paragraphe par phrase, et repères
 `mots[{text, start, end}]` donnés par la synthèse), le moteur coupe la piste sur ces repères plutôt que sur les pauses.
-Les enregistrements ne sont pas dans le dépôt.
+Chaque coupe glisse jusqu'au premier moment calme de la piste (sans dépasser le milieu de la pause), puis le morceau entre et sort en fondu court (25 ms et 45 ms) : aucune phrase ne commence ni ne finit sur un son coupé net. Les enregistrements ne sont pas dans le dépôt.
 
 L'étape 1 se refait de même avec `VOIX_DIR=… python3 outils/video/b1_couches.py videos/01-bases-couches-2-3.mp4` ;
 `dire.py` donne le texte à faire lire (adresses, masque, types et sigles en toutes lettres), les sous-titres gardent

@@ -397,7 +397,7 @@ def s_ip(P, c):
     nom = 'PC1' if c.apres(3) else 'PC0'
     ip_ = '192.168.1.20' if c.apres(3) else '192.168.1.10'
     i0 = 3 if c.apres(3) else 0
-    a = c.p(i0, 0.15, 0.5)
+    a = c.p(0, 0.15, 0.5) if i0 == 0 else 1.0     # PC1 prend la place de PC0 sans que la fenêtre disparaisse
     fx, fy = 560, 80
     fenetre(P, fx, fy, 520, 440, nom, ONGLETS_PC, 'Desktop', a=a)
     if not c.apres(i0, 0.55) and i0 == 0:
@@ -596,7 +596,7 @@ def s_passerelles(P, c):
         q = c.lin(0, 0.15, 3.0)
         config_ip(P, 560, 70, '192.168.2.10', '255.255.255.0', tape('192.168.2.1', (q - 0.6) / 0.4) if q > 0.6 else '', a=a, focus=2 if q > 0.6 else 0)
     else:
-        a = c.p(1, 0.05, 0.5)
+        a = 1.0                                        # la fenêtre de PC0 remplace celle du serveur, sans trou
         fenetre(P, 560, 70, 520, 440, 'PC0', ONGLETS_PC, 'Desktop', a=a)
         config_ip(P, 560, 70, '192.168.1.10', '255.255.255.0', tape('192.168.1.1', c.lin(1, 0.15, 1.2)), a=a, focus=2)
         P.rect(740, 290, 240, 34, bord='rouge', r=4, ep=2.5, a=c.p(1, 0.4, 0.5))

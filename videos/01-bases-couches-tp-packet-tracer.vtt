@@ -1,413 +1,413 @@
 WEBVTT
 
 1
-00:00:00.500 --> 00:00:04.871
+00:00:00.500 --> 00:00:04.833
 Dans cette vidéo, on fait ensemble le TP de l'étape Couches 2 et 3,
 
 2
-00:00:04.871 --> 00:00:07.480
+00:00:04.833 --> 00:00:07.420
 dans Cisco Packet Tracer, clic par clic.
 
 3
-00:00:07.930 --> 00:00:11.300
+00:00:07.870 --> 00:00:11.224
 D'abord deux PC et un switch, sur le même réseau.
 
 4
-00:00:11.300 --> 00:00:16.390
+00:00:11.224 --> 00:00:16.290
 Ensuite un routeur, un deuxième switch et un serveur, sur un autre réseau.
 
 5
-00:00:16.840 --> 00:00:18.764
+00:00:16.740 --> 00:00:18.659
 L'écran que tu vois est redessiné,
 
 6
-00:00:18.764 --> 00:00:21.707
+00:00:18.659 --> 00:00:21.594
 il ressemble à Packet Tracer sans en être une copie.
 
 7
-00:00:21.707 --> 00:00:24.480
+00:00:21.594 --> 00:00:24.360
 Selon ta version, un libellé peut changer un peu.
 
 8
-00:00:26.630 --> 00:00:28.503
+00:00:26.510 --> 00:00:28.355
 Au centre, l'espace de travail :
 
 9
-00:00:28.503 --> 00:00:30.610
+00:00:28.355 --> 00:00:30.430
 c'est là que tu poses les appareils.
 
 10
-00:00:31.060 --> 00:00:33.529
+00:00:30.880 --> 00:00:33.328
 En bas à gauche, la boîte des appareils.
 
 11
-00:00:33.529 --> 00:00:38.283
+00:00:33.328 --> 00:00:38.040
 La rangée du haut donne les familles, la rangée du dessous les sous-familles,
 
 12
-00:00:38.283 --> 00:00:40.320
+00:00:38.040 --> 00:00:40.060
 et la case de droite les modèles.
 
 13
-00:00:40.770 --> 00:00:42.761
+00:00:40.510 --> 00:00:42.501
 En bas à droite, deux onglets :
 
 14
-00:00:42.761 --> 00:00:47.450
+00:00:42.501 --> 00:00:47.190
 Realtime, le temps réel, et Simulation, où l'on voit passer chaque trame.
 
 15
-00:00:49.600 --> 00:00:51.172
+00:00:49.340 --> 00:00:50.898
 Commence par le switch.
 
 16
-00:00:51.172 --> 00:00:56.300
+00:00:50.898 --> 00:00:55.980
 Dans la boîte des appareils, clique sur Network Devices, puis sur Switches.
 
 17
-00:00:56.750 --> 00:01:01.570
+00:00:56.430 --> 00:01:01.200
 Dans la case des modèles, prends le 2960, et pose-le dans l'espace de travail.
 
 18
-00:01:02.020 --> 00:01:05.091
+00:01:01.650 --> 00:01:04.713
 Packet Tracer lui donne un nom, comme Switch0.
 
 19
-00:01:05.091 --> 00:01:07.793
+00:01:04.713 --> 00:01:07.408
 Le numéro dépend de ce que tu as déjà posé :
 
 20
-00:01:07.793 --> 00:01:09.820
+00:01:07.408 --> 00:01:09.430
 chez toi, ce peut être Switch1.
 
 21
-00:01:11.970 --> 00:01:18.630
+00:01:11.580 --> 00:01:18.180
 Maintenant les PC. Clique sur End Devices, puis encore sur End Devices dans la rangée du dessous.
 
 22
-00:01:19.080 --> 00:01:21.807
+00:01:18.630 --> 00:01:21.313
 Prends le PC, et pose-le à gauche du switch.
 
 23
-00:01:21.807 --> 00:01:24.100
+00:01:21.313 --> 00:01:23.570
 Fais la même chose une deuxième fois.
 
 24
-00:01:24.550 --> 00:01:28.750
+00:01:24.020 --> 00:01:28.200
 Tu as PC0 et PC1. Pour l'instant, rien n'est branché.
 
 25
-00:01:30.900 --> 00:01:34.760
+00:01:30.350 --> 00:01:34.150
 Pour les câbles, clique sur Connections, l'icône en forme d'éclair.
 
 26
-00:01:35.210 --> 00:01:39.030
+00:01:34.600 --> 00:01:38.370
 Choisis le câble droit, Copper Straight-Through, le trait noir plein.
 
 27
-00:01:39.480 --> 00:01:43.433
+00:01:38.820 --> 00:01:42.709
 Clique sur PC0 : une petite liste s'ouvre.
 
 28
-00:01:43.433 --> 00:01:45.620
+00:01:42.709 --> 00:01:44.860
 Choisis FastEthernet0.
 
 29
-00:01:46.070 --> 00:01:50.810
+00:01:45.310 --> 00:01:49.950
 Puis clique sur le switch, et choisis FastEthernet0/1.
 
 30
-00:01:51.260 --> 00:01:56.480
+00:01:50.400 --> 00:01:55.540
 Fais pareil pour PC1, sur le port FastEthernet0/2 du switch.
 
 31
-00:01:56.930 --> 00:01:59.286
+00:01:55.990 --> 00:01:58.346
 Regarde les petits triangles sur le câble.
 
 32
-00:01:59.286 --> 00:02:01.418
+00:01:58.346 --> 00:02:00.478
 Côté switch, ils sont d'abord orange :
 
 33
-00:02:01.418 --> 00:02:02.877
+00:02:00.478 --> 00:02:01.937
 le switch vérifie le port.
 
 34
-00:02:02.877 --> 00:02:05.850
+00:02:01.937 --> 00:02:04.910
 Après une trentaine de secondes, ils passent au vert.
 
 35
-00:02:08.000 --> 00:02:11.332
+00:02:07.060 --> 00:02:10.369
 Clique sur PC0. Une fenêtre s'ouvre :
 
 36
-00:02:11.332 --> 00:02:15.220
+00:02:10.369 --> 00:02:14.230
 va dans l'onglet Desktop, puis IP Configuration.
 
 37
-00:02:15.670 --> 00:02:23.810
+00:02:14.680 --> 00:02:22.810
 Laisse Static coché. Dans le champ de l'adresse, tape 192.168.1.10.
 
 38
-00:02:24.260 --> 00:02:25.960
+00:02:23.260 --> 00:02:24.951
 Clique dans le champ du masque :
 
 39
-00:02:25.960 --> 00:02:33.080
+00:02:24.951 --> 00:02:32.030
 255.255.255.0 s'écrit tout seul. Ferme la fenêtre.
 
 40
-00:02:33.530 --> 00:02:39.970
+00:02:32.480 --> 00:02:38.940
 Fais la même chose sur PC1, avec l'adresse 192.168.1.20.
 
 41
-00:02:42.120 --> 00:02:45.647
+00:02:41.090 --> 00:02:44.578
 Avant d'envoyer quoi que ce soit, passe en mode Simulation,
 
 42
-00:02:45.647 --> 00:02:47.500
+00:02:44.578 --> 00:02:46.410
 avec le bouton en bas à droite.
 
 43
-00:02:47.950 --> 00:02:50.844
+00:02:46.860 --> 00:02:49.724
 Le panneau de simulation s'ouvre à droite.
 
 44
-00:02:50.844 --> 00:02:55.530
+00:02:49.724 --> 00:02:54.360
 Sous Event List Filters, clique sur Show All/None pour tout masquer.
 
 45
-00:02:55.980 --> 00:03:02.294
+00:02:54.810 --> 00:03:01.110
 Puis clique sur Edit Filters, et dans l'onglet IPv4, coche seulement ARP et ICMP.
 
 46
-00:03:02.294 --> 00:03:04.780
+00:03:01.110 --> 00:03:03.590
 Tu ne verras que ces deux protocoles.
 
 47
-00:03:06.930 --> 00:03:11.190
+00:03:05.740 --> 00:03:09.940
 Clique sur PC0, onglet Desktop, puis Command Prompt.
 
 48
-00:03:11.640 --> 00:03:17.620
+00:03:10.390 --> 00:03:16.290
 Tape ping 192.168.1.20, et appuie sur Entrée.
 
 49
-00:03:18.070 --> 00:03:22.330
+00:03:16.740 --> 00:03:21.010
 Rien ne part encore : en mode Simulation, c'est toi qui fais avancer le temps.
 
 50
-00:03:22.780 --> 00:03:28.503
+00:03:21.460 --> 00:03:27.196
 Dans les Play Controls, clique sur le troisième bouton, la flèche contre une barre : il avance d'un pas.
 
 51
-00:03:28.503 --> 00:03:30.539
+00:03:27.196 --> 00:03:29.236
 Une enveloppe apparaît sur PC0 :
 
 52
-00:03:30.539 --> 00:03:31.860
+00:03:29.236 --> 00:03:30.560
 c'est la question ARP.
 
 53
-00:03:34.010 --> 00:03:36.206
+00:03:32.710 --> 00:03:34.882
 Clique encore sur ce bouton d'avance.
 
 54
-00:03:36.206 --> 00:03:39.470
+00:03:34.882 --> 00:03:38.110
 L'enveloppe arrive au switch, qui la copie vers PC1.
 
 55
-00:03:39.920 --> 00:03:42.247
+00:03:38.560 --> 00:03:40.848
 Clique sur l'enveloppe pour l'ouvrir.
 
 56
-00:03:42.247 --> 00:03:44.700
+00:03:40.848 --> 00:03:43.260
 La fenêtre PDU Information s'affiche.
 
 57
-00:03:45.150 --> 00:03:53.249
+00:03:43.710 --> 00:03:51.816
 Dès l'onglet OSI Model, la couche 2 montre la destination FFFF.FFFF.FFFF : c'est la diffusion.
 
 58
-00:03:53.249 --> 00:03:56.930
+00:03:51.816 --> 00:03:55.500
 L'onglet Inbound PDU Details en donne le détail.
 
 59
-00:03:57.380 --> 00:03:59.620
+00:03:55.950 --> 00:03:58.184
 Continue avec le bouton d'avance.
 
 60
-00:03:59.620 --> 00:04:04.780
+00:03:58.184 --> 00:04:03.330
 PC1 répond directement à PC0, puis le ping ICMP part, et revient.
 
 61
-00:04:06.930 --> 00:04:10.150
+00:04:05.480 --> 00:04:08.640
 Repasse en mode Realtime, avec l'onglet en bas à droite.
 
 62
-00:04:10.600 --> 00:04:14.660
+00:04:09.090 --> 00:04:13.200
 Dans le Command Prompt de PC0, tape arp -a.
 
 63
-00:04:15.110 --> 00:04:21.677
+00:04:13.650 --> 00:04:20.243
 Tu dois voir l'adresse 192.168.1.20, avec une adresse MAC.
 
 64
-00:04:21.677 --> 00:04:24.875
+00:04:20.243 --> 00:04:23.453
 Compare-la avec celle de PC1, dans son onglet Config,
 
 65
-00:04:24.875 --> 00:04:27.730
+00:04:23.453 --> 00:04:26.320
 sur l'interface FastEthernet0 : c'est la même.
 
 66
-00:04:28.180 --> 00:04:29.670
+00:04:26.770 --> 00:04:28.299
 La partie A est finie.
 
 67
-00:04:29.670 --> 00:04:32.380
+00:04:28.299 --> 00:04:31.080
 Passons à la partie B : un autre réseau.
 
 68
-00:04:34.530 --> 00:04:40.550
+00:04:33.230 --> 00:04:39.190
 Dans Network Devices, ouvre Routers, et pose un 2911 à droite du switch.
 
 69
-00:04:41.000 --> 00:04:46.128
+00:04:39.640 --> 00:04:44.721
 Pose un deuxième switch 2960 à droite du routeur, puis un serveur,
 
 70
-00:04:46.128 --> 00:04:48.660
+00:04:44.721 --> 00:04:47.230
 dans End Devices, à droite de ce switch.
 
 71
-00:04:49.110 --> 00:04:58.290
+00:04:47.680 --> 00:04:56.760
 Avec le câble droit : le premier switch, port FastEthernet0/3, vers le routeur, port GigabitEthernet0/0.
 
 72
-00:04:58.740 --> 00:05:06.770
+00:04:57.210 --> 00:05:05.197
 Puis le routeur, port GigabitEthernet0/1, vers le deuxième switch, port FastEthernet0/1.
 
 73
-00:05:06.770 --> 00:05:13.560
+00:05:05.197 --> 00:05:11.950
 Et le serveur, FastEthernet0, vers ce deuxième switch, port FastEthernet0/2.
 
 74
-00:05:14.010 --> 00:05:16.357
+00:05:12.400 --> 00:05:14.747
 Les triangles côté routeur restent rouges :
 
 75
-00:05:16.357 --> 00:05:20.450
+00:05:14.747 --> 00:05:18.840
 sur un routeur Cisco, une interface est éteinte tant qu'on ne l'allume pas.
 
 76
-00:05:22.600 --> 00:05:25.075
+00:05:20.990 --> 00:05:23.459
 Clique sur le routeur, onglet CLI.
 
 77
-00:05:25.075 --> 00:05:30.300
+00:05:23.459 --> 00:05:28.670
 S'il te propose le dialogue de configuration initiale, tape no, puis Entrée.
 
 78
-00:05:30.750 --> 00:05:33.650
+00:05:29.120 --> 00:05:31.940
 Tape enable, puis configure terminal.
 
 79
-00:05:34.100 --> 00:05:49.040
+00:05:32.390 --> 00:05:47.250
 Tape interface GigabitEthernet0/0, puis ip address 192.168.1.1 255.255.255.0, puis no shutdown.
 
 80
-00:05:49.490 --> 00:05:51.221
+00:05:47.700 --> 00:05:49.426
 Recommence pour l'autre côté :
 
 81
-00:05:51.221 --> 00:06:04.670
+00:05:49.426 --> 00:06:02.830
 interface GigabitEthernet0/1, ip address 192.168.2.1 255.255.255.0, no shutdown.
 
 82
-00:06:05.120 --> 00:06:08.320
+00:06:03.280 --> 00:06:06.460
 Les triangles passent au vert. Tape end pour sortir.
 
 83
-00:06:10.470 --> 00:06:13.438
+00:06:08.610 --> 00:06:11.569
 Sur le serveur, onglet Desktop, IP Configuration :
 
 84
-00:06:13.438 --> 00:06:26.125
+00:06:11.569 --> 00:06:24.219
 l'adresse 192.168.2.10, le masque 255.255.255.0, et la passerelle par défaut,
 
 85
-00:06:26.125 --> 00:06:31.130
+00:06:24.219 --> 00:06:29.210
 Default Gateway, 192.168.2.1.
 
 86
-00:06:31.580 --> 00:06:37.235
+00:06:29.660 --> 00:06:35.315
 Sur PC0, ajoute la passerelle 192.168.1.1.
 
 87
-00:06:37.235 --> 00:06:41.060
+00:06:35.315 --> 00:06:39.140
 Sans elle, PC0 ne sait pas où envoyer ce qui sort de son réseau.
 
 88
-00:06:43.210 --> 00:06:51.870
+00:06:41.290 --> 00:06:49.890
 Repasse en mode Simulation, et depuis PC0, tape ping 192.168.2.10.
 
 89
-00:06:52.320 --> 00:06:56.513
+00:06:50.340 --> 00:06:54.512
 Avance pas à pas avec le bouton d'avance, et ouvre la question ARP :
 
 90
-00:06:56.513 --> 00:07:04.540
+00:06:54.512 --> 00:07:02.500
 PC0 demande l'adresse 192.168.1.1, sa passerelle, et pas celle du serveur.
 
 91
-00:07:04.990 --> 00:07:08.888
+00:07:02.950 --> 00:07:06.823
 Ouvre ensuite le paquet ICMP avant le routeur, puis après.
 
 92
-00:07:08.888 --> 00:07:12.850
+00:07:06.823 --> 00:07:10.760
 Les adresses MAC changent, les adresses IP restent les mêmes.
 
 93
-00:07:13.300 --> 00:07:17.360
+00:07:11.210 --> 00:07:15.264
 Le premier ping peut se perdre pendant que les tables ARP se remplissent.
 
 94
-00:07:17.360 --> 00:07:19.580
+00:07:15.264 --> 00:07:17.480
 Ce n'est pas une panne : relance le ping.
 
 95
-00:07:21.730 --> 00:07:24.006
+00:07:19.630 --> 00:07:21.882
 Un triangle rouge côté routeur :
 
 96
-00:07:24.006 --> 00:07:27.350
+00:07:21.882 --> 00:07:25.190
 l'interface est éteinte, il manque no shutdown.
 
 97
-00:07:27.800 --> 00:07:30.943
+00:07:25.640 --> 00:07:28.749
 Le ping vers PC1 marche, mais pas vers le serveur :
 
 98
-00:07:30.943 --> 00:07:34.260
+00:07:28.749 --> 00:07:32.030
 vérifie la passerelle de PC0, puis celle du serveur.
 
 99
-00:07:34.710 --> 00:07:37.008
+00:07:32.480 --> 00:07:34.754
 Un câble refusé ou un port inattendu :
 
 100
-00:07:37.008 --> 00:07:40.575
+00:07:34.754 --> 00:07:38.285
 supprime le câble avec l'outil Delete de la barre d'outils,
 
 101
-00:07:40.575 --> 00:07:42.450
+00:07:38.285 --> 00:07:40.140
 et recommence avec le bon port.
 
 102
-00:07:42.900 --> 00:07:45.827
+00:07:40.590 --> 00:07:43.504
 Et si tu es perdu, refais le TP depuis un fichier vide :
 
 103
-00:07:45.827 --> 00:07:47.500
+00:07:43.504 --> 00:07:45.170
 il ne prend qu'un quart d'heure.
