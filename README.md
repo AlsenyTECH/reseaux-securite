@@ -61,6 +61,11 @@ Une étape est une `<section class="lesson">` avec `id`, `data-bloc`, `data-part
 `objectif` · `retenir` · `prof` · `confusion` · `copie` · `term` · `qcm` · `exo` ·
 `fiche` · `chrono` · `seq` (séquence animée, définie dans l'objet `SEQ` du script).
 
+La plateforme n'accepte aucun script : après avoir ajouté ou modifié une séquence `SEQ`, lancer
+`node outils/sequences.mjs`, qui dessine chaque étape à l'avance dans les fragments du parcours
+(bloc `data-composant="sequence"`, la plateforme n'en montre qu'une étape à la fois) ;
+`node outils/sequences.mjs --verifier` dit si un fragment n'est plus à jour.
+
 ## Licences des fichiers tiers
 
 Polices Caveat, Kalam et Source Sans 3 : SIL Open Font License 1.1
