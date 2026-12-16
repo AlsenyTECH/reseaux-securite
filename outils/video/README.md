@@ -11,5 +11,11 @@ Contrôle de la mise en page sans faire la vidéo (deux images par scène) :
 
     python3 outils/video/b1_couches.py /tmp/x.mp4 /tmp/apercu
 
+Une vidéo peut aussi prendre une voix enregistrée à part, un fichier par scène : c'est le cas de l'étape 2
+(`b2_switch.py`, texte dans `b2_texte.py`). Le moteur ramène le volume à -16 LUFS, repère les pauses et coupe chaque
+enregistrement en ses phrases, pour caler animations et sous-titres. Les enregistrements ne sont pas dans le dépôt.
+
+    VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/b2_switch.py videos/02-bases-switch-ports.mp4
+
 Les modèles `kokoro-v1.0.onnx` et `voices-v1.0.bin` ne sont pas dans le dépôt. La narration est une voix de synthèse.
 Polices : Source Sans 3 (SIL Open Font License 1.1), converties depuis `assets/fonts`.

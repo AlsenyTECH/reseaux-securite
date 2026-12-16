@@ -151,8 +151,8 @@ def sur_chemin(pts, p):
     p = max(0.0, min(1.0, p))
     L = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:])]
     tot = sum(L); d = p * tot
-    for (a, b), l in zip(zip(pts, pts[1:]), L):
-        if d <= l or l == L[-1]:
+    for k, ((a, b), l) in enumerate(zip(zip(pts, pts[1:]), L)):
+        if d <= l or k == len(L) - 1:
             t = d / l if l else 0
             return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
         d -= l
@@ -212,6 +212,17 @@ def produire(scenes, sortie, kokoro_dir, prononce=(), apercu=None):
     for sc in scenes:
         debut_sc, ph = t, []
         sons.append(np.zeros(int(0.5 * hz), dtype=np.float32)); t += 0.5
+        if sc.get('audio') and os.path.exists(sc['audio']):
+            for texte, son in zip(sc['phrases'], phrases_enregistrees(sc['audio'], sc['phrases'], hz, prononce)):
+                d = len(son) / hz
+                ph.append((t - debut_sc, t - debut_sc + d)); cues.append((t, d, texte))
+                sons.append(son); t += d
+                sons.append(np.zeros(int(0.45 * hz), dtype=np.float32)); t += 0.45
+            fin = sc.get('fin', 1.2)
+            sons.append(np.zeros(int(fin * hz), dtype=np.float32)); t += fin
+            plan.append((debut_sc, t, ph, sc['dessin'])); continue
+        if os.environ.get('VOIX_REQUISE'):
+            raise SystemExit('enregistrement manquant : %s' % sc.get('audio'))
         for texte in sc['phrases']:
             import hashlib
             dit = parle(texte, prononce)
@@ -292,3 +303,67 @@ def ecrire_vtt(chemin, cues, maxi=84):
             dd = duree * len(p) / tot
             out += [str(n), '%s --> %s' % (horodatage(x), horodatage(x + dd)), p, '']; x += dd; n += 1
     open(chemin, 'w', encoding='utf-8').write('\n'.join(out))
+
+
+# ── voix enregistrée (un fichier par scène) ─────────────────────────────────
+def charger_audio(chemin, hz):
+    """Décode n'importe quel fichier audio en mono float32 à hz, volume ramené à -16 LUFS."""
+    import numpy as np
+    brut = subprocess.run(['ffmpeg', '-v', 'error', '-i', chemin, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11',
+                           '-ac', '1', '-ar', str(hz), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(brut, dtype=np.float32).copy()
+
+def silences(son, hz, seuil_db=-38.0, mini=0.22, pas=0.01):
+    """Les pauses (début, fin) en secondes : énergie sous le seuil pendant au moins `mini`."""
+    import numpy as np
+    n = int(pas * hz); k = len(son) // n
+    e = 20 * np.log10(np.sqrt((son[:k * n].reshape(k, n) ** 2).mean(1)) + 1e-9)
+    calme = e < seuil_db
+    res, i = [], 0
+    while i < k:
+        if calme[i]:
+            j = i
+            while j < k and calme[j]: j += 1
+            if (j - i) * pas >= mini: res.append((i * pas, j * pas))
+            i = j
+        else:
+            i += 1
+    return res
+
+def phrases_enregistrees(chemin, phrases, hz, prononce=()):
+    """Coupe l'enregistrement d'une scène en autant de morceaux que de phrases.
+
+    Les coupures se font dans des pauses : on garde celles qui tombent au plus près du rythme attendu
+    (temps de parole proportionnel au nombre de lettres), en préférant les pauses longues (fin de phrase)."""
+    import numpy as np
+    son = charger_audio(chemin, hz)
+    pauses = silences(son, hz)
+    tot = len(son) / hz
+    d0 = pauses[0][1] if pauses and pauses[0][0] <= 0.01 else 0.0           # silence de tête
+    d1 = pauses[-1][0] if pauses and pauses[-1][1] >= tot - 0.02 else tot   # silence de queue
+    internes = [(a, b) for a, b in pauses if a > d0 + 0.05 and b < d1 - 0.05]
+    n = len(phrases)
+    if n == 1 or not internes:
+        return [son[int(d0 * hz):int(d1 * hz)]] if n == 1 else np.array_split(son[int(d0 * hz):int(d1 * hz)], n)
+    lettres = np.cumsum([len(parle(p, prononce)) for p in phrases]); lettres = lettres / lettres[-1]
+    parole = d1 - d0
+    attendu = [d0 + parole * lettres[i] for i in range(n - 1)]
+    m = len(internes)
+    if m < n - 1:
+        raise SystemExit('%s : %d pauses pour %d phrases' % (chemin, m, n))
+    INF = float('inf')
+    cout = [[INF] * m for _ in range(n - 1)]; prec = [[-1] * m for _ in range(n - 1)]
+    def c(i, j):
+        a, b = internes[j]; mil = (a + b) / 2
+        return 60 * ((mil - attendu[i]) / parole) ** 2 - 0.5 * min(b - a, 0.7)
+    for j in range(m): cout[0][j] = c(0, j)
+    for i in range(1, n - 1):
+        for j in range(i, m):
+            best = min(range(i - 1, j), key=lambda q: cout[i - 1][q])
+            cout[i][j] = cout[i - 1][best] + c(i, j); prec[i][j] = best
+    j = min(range(n - 2, m), key=lambda q: cout[n - 2][q]); choix = []
+    for i in range(n - 2, -1, -1):
+        choix.append(internes[j]); j = prec[i][j]
+    choix.reverse()
+    bornes = [d0] + [x for a, b in choix for x in (a, b)] + [d1]
+    return [son[int(bornes[2 * i] * hz):int(bornes[2 * i + 1] * hz)] for i in range(n)]

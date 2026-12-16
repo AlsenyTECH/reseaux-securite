@@ -6,6 +6,7 @@ PARTIES = [
     ], cle='introduction'),
     Partie(2, 'Les bases', "", [
         E('bases-couches', 'Couches 2 et 3 : trame, paquet, MAC, IP', 40, "", statut="publie", acces='inscrit'),
+        E('bases-switch', 'Le switch et ses ports', 40, "", statut="publie", acces='inscrit'),
     ], cle='les-bases'),
     Partie(3, "Vue d'ensemble", "", [
         E('fil', 'Le fil conducteur', 12, "", statut="publie", acces='inscrit'),
