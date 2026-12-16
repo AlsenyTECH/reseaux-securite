@@ -23,5 +23,10 @@ l'écriture normale.
 
     VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/b2_switch.py videos/02-bases-switch-ports.mp4
 
+La vidéo du TP de l'étape 1 (`tp1_packet_tracer.py`, texte dans `tp1_texte.py`) redessine l'écran de Packet Tracer :
+ce n'est pas une capture, et un libellé peut varier selon la version.
+
+    VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/tp1_packet_tracer.py videos/01-bases-couches-tp-packet-tracer.mp4
+
 Les modèles `kokoro-v1.0.onnx` et `voices-v1.0.bin` ne sont pas dans le dépôt. La narration est une voix de synthèse.
 Polices : Source Sans 3 (SIL Open Font License 1.1), converties depuis `assets/fonts`.

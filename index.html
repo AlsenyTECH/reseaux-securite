@@ -395,6 +395,75 @@ ip addr               <span class="c"># Linux</span></div>
 <h3>La pratique dans Packet Tracer</h3>
 <p>Installez <a href="https://www.netacad.com/cisco-packet-tracer">Cisco Packet Tracer</a>, gratuit avec un compte Cisco Networking Academy. Prévoyez 40 minutes.</p>
 
+<figure class="video">
+<video controls preload="metadata" playsinline src="videos/01-bases-couches-tp-packet-tracer.mp4"><track kind="subtitles" srclang="fr" label="Français" src="videos/01-bases-couches-tp-packet-tracer.vtt" default></video>
+<figcaption><span class="tag">Vidéo</span> Le TP dans Packet Tracer, clic par clic : appareils, câbles, adresses, mode Simulation, routeur <span class="dur">7 min 39</span></figcaption>
+<p class="hint">L'écran de la vidéo est redessiné : il ressemble à Packet Tracer sans en être une capture, et un libellé peut changer selon ta version. La narration est une voix de synthèse. Mets la vidéo en pause à chaque geste et fais-le en même temps dans ton Packet Tracer.</p>
+</figure>
+
+<details class="pas-a-pas"><summary>Première fois dans Packet Tracer ? Le pas à pas, clic par clic</summary>
+<div class="copie"><p class="lab">Avant de commencer</p>
+<p>L'écran a trois zones. Au centre, l'<strong>espace de travail</strong>, où l'on pose les appareils. En bas à gauche, la <strong>boîte des appareils</strong> : la rangée du haut donne les familles, celle du dessous les sous-familles, et la case de droite les modèles. En bas à droite, les onglets <strong>Realtime</strong> (temps réel) et <strong>Simulation</strong>. Les libellés ci-dessous sont ceux de Packet Tracer en anglais ; selon la version, quelques-uns changent un peu, c'est signalé.</p>
+
+<p class="lab">Partie A · Poser et brancher</p>
+<ol>
+<li><strong>Le switch.</strong> Clique sur <strong>Network Devices</strong>, puis <strong>Switches</strong>. Dans la case des modèles, prends le <strong>2960</strong> et pose-le au centre. Il s'appelle <code>Switch0</code>.</li>
+<li><strong>Les PC.</strong> Clique sur <strong>End Devices</strong>, puis encore <strong>End Devices</strong> dans la rangée du dessous. Prends le <strong>PC</strong> et pose-le à gauche du switch, deux fois : <code>PC0</code> et <code>PC1</code>.</li>
+<li><strong>Le câble.</strong> Clique sur <strong>Connections</strong> (l'éclair), puis sur <strong>Copper Straight-Through</strong> (le trait noir plein, le câble droit).</li>
+<li>Clique sur <code>PC0</code> et choisis <strong>FastEthernet0</strong> dans la petite liste. Clique ensuite sur le switch et choisis <strong>FastEthernet0/1</strong>.</li>
+<li>Même chose pour <code>PC1</code>, vers le port <strong>FastEthernet0/2</strong> du switch.</li>
+<li><strong>Ce que tu dois voir :</strong> sur chaque câble, un voyant vert côté PC et, côté switch, un voyant orange qui passe au vert au bout d'une trentaine de secondes (le switch vérifie le port avant de l'ouvrir). Pour ne pas attendre, le bouton <strong>Fast Forward Time</strong>, dans la barre du mode Realtime en bas, avance le temps de 30 secondes à chaque clic.</li>
+</ol>
+
+<p class="lab">Partie A · Les adresses</p>
+<ol>
+<li>Clique sur <code>PC0</code> : une fenêtre s'ouvre. Onglet <strong>Desktop</strong>, puis <strong>IP Configuration</strong>.</li>
+<li>Laisse <strong>Static</strong> coché. Dans <strong>IPv4 Address</strong> (<strong>IP Address</strong> dans les anciennes versions), tape <code>192.168.1.10</code>.</li>
+<li>Clique dans <strong>Subnet Mask</strong> : <code>255.255.255.0</code> s'écrit tout seul. Ferme la fenêtre.</li>
+<li>Même chose sur <code>PC1</code>, avec <code>192.168.1.20</code>.</li>
+</ol>
+
+<p class="lab">Partie A · Voir la question ARP</p>
+<ol>
+<li>Passe en <strong>Simulation</strong> (onglet en bas à droite). Le panneau de simulation s'ouvre.</li>
+<li>Clique sur <strong>Edit Filters</strong>, puis sur <strong>All/None</strong> (<strong>Show All/None</strong> selon la version) pour tout décocher. Dans l'onglet <strong>IPv4</strong>, coche seulement <strong>ARP</strong> et <strong>ICMP</strong>.</li>
+<li>Clique sur <code>PC0</code>, onglet <strong>Desktop</strong>, puis <strong>Command Prompt</strong>. Tape <code>ping 192.168.1.20</code> et Entrée. Rien ne part : en Simulation, c'est toi qui avances le temps.</li>
+<li>Clique sur <strong>Capture/Forward</strong>, une fois par étape. Une enveloppe part de <code>PC0</code> : c'est la question ARP. Le switch la copie vers <code>PC1</code>.</li>
+<li>Clique sur l'enveloppe (ou sur sa ligne dans l'<strong>Event List</strong>) : la fenêtre <strong>PDU Information</strong> s'ouvre. Dans l'onglet <strong>Inbound PDU Details</strong>, partie Ethernet, la destination est <code>FFFF.FFFF.FFFF</code> : la diffusion.</li>
+<li>Continue : <code>PC1</code> répond directement à <code>PC0</code>, puis les enveloppes ICMP du ping font l'aller et le retour.</li>
+<li>Repasse en <strong>Realtime</strong>. Dans le <strong>Command Prompt</strong> de <code>PC0</code>, tape <code>arp -a</code> : tu dois voir <code>192.168.1.20</code> et une adresse MAC. Compare-la avec celle de <code>PC1</code> (onglet <strong>Config</strong>, interface <strong>FastEthernet0</strong>, champ <strong>MAC Address</strong>).</li>
+</ol>
+
+<p class="lab">Partie B · Le routeur et le serveur</p>
+<ol>
+<li><strong>Network Devices</strong> › <strong>Routers</strong> : pose un <strong>2911</strong> à droite du switch. Pose un second switch <strong>2960</strong> (<code>Switch1</code>), puis un <strong>Server</strong> (dans <strong>End Devices</strong>).</li>
+<li>Câbles droits : <code>Switch0</code> <strong>FastEthernet0/3</strong> → routeur <strong>GigabitEthernet0/0</strong> ; routeur <strong>GigabitEthernet0/1</strong> → <code>Switch1</code> <strong>FastEthernet0/1</strong> ; serveur <strong>FastEthernet0</strong> → <code>Switch1</code> <strong>FastEthernet0/2</strong>. Les voyants côté routeur restent rouges : ses interfaces sont éteintes.</li>
+<li>Clique sur le routeur, onglet <strong>CLI</strong>. S'il demande <em>Would you like to enter the initial configuration dialog?</em>, tape <code>no</code> et Entrée, puis encore Entrée. Tape ensuite :
+<div class="term">enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+end
+show ip interface brief   <span class="c"># les deux interfaces : up / up</span></div></li>
+<li>Serveur : <strong>Desktop</strong> › <strong>IP Configuration</strong> : <code>192.168.2.10</code>, masque <code>255.255.255.0</code>, <strong>Default Gateway</strong> <code>192.168.2.1</code>.</li>
+<li><code>PC0</code> : dans <strong>IP Configuration</strong>, <strong>Default Gateway</strong> <code>192.168.1.1</code>.</li>
+<li>En Simulation, depuis <code>PC0</code> : <code>ping 192.168.2.10</code>. Ouvre la question ARP : elle demande <code>192.168.1.1</code>, la passerelle, pas le serveur. Ouvre le paquet ICMP avant puis après le routeur. Le premier ping peut finir en <em>Request timed out</em> le temps que les tables ARP se remplissent : relance-le.</li>
+</ol>
+
+<p class="lab">Les erreurs fréquentes</p>
+<ul>
+<li><strong>Voyant rouge côté routeur</strong> : il manque <code>no shutdown</code> sur cette interface.</li>
+<li><strong>Le ping vers PC1 marche, pas vers le serveur</strong> : passerelle oubliée ou fausse sur <code>PC0</code> ou sur le serveur.</li>
+<li><strong>Aucune réponse même vers PC1</strong> : une adresse ou un masque mal tapé ; relis <strong>IP Configuration</strong> sur les deux PC.</li>
+<li><strong>Rien ne bouge en Simulation</strong> : clique sur <strong>Capture/Forward</strong> ; vérifie aussi que les filtres ARP et ICMP sont cochés.</li>
+<li><strong>Mauvais port ou câble</strong> : supprime le câble avec l'outil <strong>Delete</strong> de la barre d'outils, puis recommence.</li>
+</ul>
+</div></details>
+
 <div class="exo"><p class="exo-n">Partie A · Sur un même réseau · 15 min</p>
 <ol>
 <li>Posez un switch 2960 et deux PC, reliés par des câbles droits. Adresses : <code>PC0 = 192.168.1.10/24</code>, <code>PC1 = 192.168.1.20/24</code>.</li>

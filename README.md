@@ -40,7 +40,7 @@ de révision, et le modèle de réponse attendu sur la copie.
 
 | Étape | Sujet | État |
 |---|---|---|
-| B1 | Couches 2 et 3 : trame, paquet, MAC, IP | écrite · vidéo |
+| B1 | Couches 2 et 3 : trame, paquet, MAC, IP | écrite · vidéo · TP Packet Tracer en vidéo |
 | B2 | Le switch et ses ports | écrite · vidéo |
 
 Les étapes suivantes (les VLAN, le DHCP, l'authentification, les certificats, puis une mini-évaluation)
