@@ -302,7 +302,7 @@ DESSINS = [s_intro, s_hub, s_table, s_apprend, s_reponse, s_decisions, s_domaine
            s_port_security, s_bilan]
 import glob
 def trouver(num):
-    f = sorted(glob.glob(os.path.join(VOIX, num + '.*')))
+    f = sorted(x for x in glob.glob(os.path.join(VOIX, num + '.*')) if not x.endswith('.json'))
     return f[0] if f else os.path.join(VOIX, num + '.mp3')
 
 SCENES = [dict(dessin=d, phrases=ph, audio=trouver(cle[:2]), **({'fin': 2.0} if d is s_bilan else {}))

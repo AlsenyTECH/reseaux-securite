@@ -213,7 +213,10 @@ def produire(scenes, sortie, kokoro_dir, prononce=(), apercu=None):
         debut_sc, ph = t, []
         sons.append(np.zeros(int(0.5 * hz), dtype=np.float32)); t += 0.5
         if sc.get('audio') and os.path.exists(sc['audio']):
-            for texte, son in zip(sc['phrases'], phrases_enregistrees(sc['audio'], sc['phrases'], hz, prononce)):
+            mots = os.path.splitext(sc['audio'])[0] + '.mots.json'
+            morceaux = (phrases_par_mots(sc['audio'], mots, sc['phrases'], hz) if os.path.exists(mots)
+                        else phrases_enregistrees(sc['audio'], sc['phrases'], hz, prononce))
+            for texte, son in zip(sc['phrases'], morceaux):
                 d = len(son) / hz
                 ph.append((t - debut_sc, t - debut_sc + d)); cues.append((t, d, texte))
                 sons.append(son); t += d
@@ -244,7 +247,7 @@ def produire(scenes, sortie, kokoro_dir, prononce=(), apercu=None):
     wav = os.path.join(tmp, 'voix.wav'); sf.write(wav, np.concatenate(sons), hz)
     total = t
     if os.environ.get('VTT_SEUL'):
-        ecrire_vtt(sortie[:-4] + '.vtt', cues); return total
+        ecrire_vtt(sortie[:-4] + '.vtt', cues, prononce=prononce); return total
     if apercu:   # quelques images de contrôle, sans vidéo
         os.makedirs(apercu, exist_ok=True)
         qs = [float(x) for x in os.environ.get('APERCU_Q', '0.35,0.99').split(',')]
@@ -266,7 +269,7 @@ def produire(scenes, sortie, kokoro_dir, prononce=(), apercu=None):
     ff.stdin.close(); ff.wait()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', muet, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '64k', '-ac', '1',
                     '-shortest', '-movflags', '+faststart', sortie], check=True)
-    ecrire_vtt(sortie[:-4] + '.vtt', cues)
+    ecrire_vtt(sortie[:-4] + '.vtt', cues, prononce=prononce)
     return total
 
 def rendre(plan, t):
@@ -294,13 +297,15 @@ def decouper(texte, maxi=84):
             fus.append(r)
     return fus
 
-def ecrire_vtt(chemin, cues, maxi=84):
+def ecrire_vtt(chemin, cues, maxi=84, prononce=()):
+    """Chaque morceau de sous-titre dure en proportion de ce qu'on en dit (192.168.1.20 se dit plus long qu'il ne s'écrit)."""
     out, n = ['WEBVTT', ''], 1
     for debut, duree, texte in cues:
         parts = decouper(texte, maxi)
-        tot = sum(len(p) for p in parts); x = debut
-        for p in parts:
-            dd = duree * len(p) / tot
+        poids = [len(parle(p, prononce)) for p in parts]
+        tot = sum(poids); x = debut
+        for p, w in zip(parts, poids):
+            dd = duree * w / tot
             out += [str(n), '%s --> %s' % (horodatage(x), horodatage(x + dd)), p, '']; x += dd; n += 1
     open(chemin, 'w', encoding='utf-8').write('\n'.join(out))
 
@@ -367,3 +372,21 @@ def phrases_enregistrees(chemin, phrases, hz, prononce=()):
     choix.reverse()
     bornes = [d0] + [x for a, b in choix for x in (a, b)] + [d1]
     return [son[int(bornes[2 * i] * hz):int(bornes[2 * i + 1] * hz)] for i in range(n)]
+
+def phrases_par_mots(chemin, fichier_mots, phrases, hz):
+    """Coupe la piste d'une scène avec les repères mot par mot de la synthèse (JSON : texte, mots[{text, start, end}]).
+
+    Le texte y est écrit un paragraphe par phrase du script, dans le même ordre que `phrases`."""
+    import json
+    son = charger_audio(chemin, hz)
+    d = json.load(open(fichier_mots, encoding='utf-8'))
+    paras = [p for p in d['texte'].split('\n\n') if p.strip()]
+    mots = [m for m in d['mots'] if m.get('type', 'word') == 'word']
+    if len(paras) != len(phrases) or sum(len(p.split()) for p in paras) != len(mots):
+        raise SystemExit('%s : repères et texte ne correspondent pas' % fichier_mots)
+    res, i = [], 0
+    for p in paras:
+        n = len(p.split())
+        a = max(0.0, mots[i]['start'] - 0.04); b = min(len(son) / hz, mots[i + n - 1]['end'] + 0.10)
+        res.append(son[int(a * hz):int(b * hz)]); i += n
+    return res
