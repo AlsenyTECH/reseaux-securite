@@ -1,0 +1,179 @@
+<p class="objectif">Savoir expliquer comment un switch apprend où se trouve chaque machine, ce qu'il fait d'une trame qu'il reçoit, et pourquoi le port du switch est le premier endroit où l'on contrôle qui entre sur le réseau.</p>
+
+<p>Imaginez une salle de réunion avec vingt personnes. Pour parler à l'une d'elles, vous pouvez crier son nom : tout le monde entend, tout le monde est interrompu. Ou vous pouvez passer par un huissier qui sait où chacun est assis et porte le message à la bonne place.</p>
+<p>Le <strong>concentrateur</strong> (hub) d'autrefois criait. Le <strong>switch</strong> est l'huissier. Mais il n'a pas de plan de salle au départ : il l'apprend, trame après trame. Comprendre comment il l'apprend, c'est comprendre ce qui se passe à chaque fois que vous branchez un câble.</p>
+
+<figure class="video">
+<video crossorigin="anonymous" controls preload="metadata" playsinline src="https://alsenytech.github.io/reseaux-securite/videos/02-bases-switch-ports.mp4"><track kind="subtitles" srclang="fr" label="Français" src="https://alsenytech.github.io/reseaux-securite/videos/02-bases-switch-ports.vtt" default></video>
+<figcaption><span class="tag">Vidéo</span> Le switch et ses ports : la table MAC, l'inondation et la sécurité de port, en animation <span class="dur">4 min 24</span></figcaption>
+<p class="hint">Regarde-la avant de lire la suite, puis reviens-y après la pratique. Sous-titres en français ; la narration est une voix de synthèse. Sur téléphone, passe en plein écran.</p>
+</figure>
+
+<h3>Le hub et le switch</h3>
+<div class="table-wrap"><table>
+<tr><th style="width:150px"></th><th>Hub (concentrateur)</th><th>Switch (commutateur)</th></tr>
+<tr><td><strong>Couche</strong></td><td>1 : il répète des signaux</td><td>2 : il lit les trames et leurs adresses MAC</td></tr>
+<tr><td><strong>Ce qu'il fait d'une trame</strong></td><td>La renvoie sur <strong>tous</strong> les ports</td><td>L'envoie <strong>seulement</strong> sur le port de la destination</td></tr>
+<tr><td><strong>Collisions</strong></td><td>Tous les ports partagent un seul domaine de collision</td><td>Chaque port est son propre domaine de collision</td></tr>
+<tr><td><strong>Confidentialité</strong></td><td>Chaque machine voit le trafic des autres</td><td>Chaque machine ne voit que ce qui lui est destiné (et les diffusions)</td></tr>
+</table></div>
+<p>Les hubs ont disparu des réseaux d'entreprise, mais ils restent utiles pour comprendre : un switch qui ne sait pas où envoyer une trame se comporte, pour cette trame, comme un hub.</p>
+
+<h3>La table des adresses MAC</h3>
+<p>Le switch tient une table : à chaque adresse MAC, le port derrière lequel elle se trouve. Chez Cisco, on l'appelle aussi table CAM. Il la remplit avec une règle simple.</p>
+<div class="retenir"><p class="lab">À connaître par cœur</p>
+<p><strong>Il apprend avec la source.</strong> Quand une trame entre par le port 3 avec la MAC source <code>AAAA</code>, il note : « <code>AAAA</code> est derrière le port 3 ».<br>
+<strong>Il décide avec la destination.</strong> Il cherche la MAC de destination dans sa table, puis :</p>
+<ul>
+<li><strong>Connue</strong> : il envoie la trame sur ce seul port. C'est le <strong>transfert</strong>.</li>
+<li><strong>Inconnue</strong> : il l'envoie sur tous les ports sauf celui d'arrivée. C'est l'<strong>inondation</strong>.</li>
+<li><strong>Diffusion</strong> (<code>FF:FF:FF:FF:FF:FF</code>) : il l'envoie aussi sur tous les ports sauf celui d'arrivée.</li>
+<li><strong>Derrière le port d'arrivée</strong> : il la jette. C'est le <strong>filtrage</strong>.</li>
+</ul>
+<p>Une entrée qui n'est plus utilisée s'efface au bout d'un temps de vieillissement : <strong>300 secondes</strong> par défaut sur un switch Cisco.</p></div>
+
+<p>Avancez pas à pas : quatre PC, une table vide, et deux trames.</p>
+<div class="seq" data-seq="switch"></div>
+
+<div class="term"><span class="c"># Sur un switch Cisco</span>
+show mac address-table           <span class="c"># la table : VLAN, adresse MAC, type, port</span>
+clear mac address-table dynamic  <span class="c"># vider ce qui a été appris</span>
+show interfaces status           <span class="c"># l'état et le mode de chaque port</span></div>
+
+<h3>Domaine de collision et domaine de diffusion</h3>
+<p>Deux expressions que vous avez vues au semestre 1, et qui reviennent toujours ensemble.</p>
+<div class="table-wrap"><table>
+<tr><th style="width:190px">Domaine</th><th>Ce que c'est</th><th style="width:30%">Qui le coupe</th></tr>
+<tr><td><strong>De collision</strong></td><td>L'ensemble des machines dont les signaux peuvent se percuter sur le même support.</td><td>Le <strong>switch</strong> : un domaine par port</td></tr>
+<tr><td><strong>De diffusion</strong></td><td>L'ensemble des machines qui reçoivent une trame envoyée à <code>FF:FF:FF:FF:FF:FF</code>.</td><td>Le <strong>routeur</strong> (et les VLAN, étape suivante)</td></tr>
+</table></div>
+<p>Un switch de 24 ports, c'est donc 24 domaines de collision mais <strong>un seul</strong> domaine de diffusion. Avec des liaisons en duplex intégral (full duplex), où chaque sens a son fil, les collisions ont d'ailleurs pratiquement disparu. La diffusion, elle, est toujours là : c'est elle que l'étape sur les VLAN va découper.</p>
+
+<h3>Deux sortes de ports</h3>
+<div class="table-wrap"><table>
+<tr><th style="width:150px"></th><th>Port d'accès</th><th>Port trunk</th></tr>
+<tr><td><strong>Branché à</strong></td><td>Une machine : PC, imprimante, serveur</td><td>Un autre switch, un routeur, un serveur de virtualisation</td></tr>
+<tr><td><strong>VLAN</strong></td><td>Un seul</td><td>Plusieurs</td></tr>
+<tr><td><strong>Les trames</strong></td><td>Normales, sans étiquette</td><td>Étiquetées <strong>802.1Q</strong> : 4 octets qui disent à quel VLAN appartient la trame</td></tr>
+<tr><td><strong>Commande Cisco</strong></td><td><code>switchport mode access</code></td><td><code>switchport mode trunk</code></td></tr>
+</table></div>
+<p>Retenez juste l'idée pour l'instant : un port d'accès appartient à un réseau, un trunk en transporte plusieurs. L'étape suivante, sur les VLAN, entre dans le détail.</p>
+
+<div class="prof"><p class="lab">Pour retenir</p>
+<p>Le switch <em>apprend avec la source, décide avec la destination</em>. Si tu ne retiens qu'une phrase, prends celle-là : elle explique la table, l'inondation, et l'attaque qui vient juste après.</p>
+<p>Et souviens-toi que l'inondation n'est pas une panne : c'est le comportement normal d'un switch qui ne sait pas encore. Elle dure une trame, le temps que la destination réponde.</p></div>
+
+<div class="confusion"><p class="lab">Ne pas confondre</p>
+<div class="cpair">
+<div><h4>Inondation</h4><p>Destination inconnue ou diffusion : la trame part sur tous les ports sauf celui d'arrivée.</p></div>
+<div><h4>Filtrage</h4><p>Destination derrière le port d'arrivée : la trame n'a pas à sortir, le switch la jette.</p></div>
+</div>
+<p class="cline">L'un envoie partout, l'autre n'envoie nulle part.</p></div>
+
+<div class="confusion"><p class="lab">Et celle-ci</p>
+<div class="cpair">
+<div><h4>Domaine de collision</h4><p>Coupé par chaque port de switch. Un problème du passé avec le duplex intégral.</p></div>
+<div><h4>Domaine de diffusion</h4><p>Tout le switch tant qu'on n'a pas de VLAN. Coupé seulement par un routeur ou un VLAN.</p></div>
+</div>
+<p class="cline">Le switch coupe les collisions, pas les diffusions.</p></div>
+
+<div class="warn"><p><b>Le lien avec la sécurité.</b> La table d'un switch a une taille limitée. Un attaquant qui envoie des milliers de trames avec des MAC sources inventées (l'outil <code>macof</code> du paquet dsniff le fait en une commande) la remplit entièrement : c'est l'<strong>inondation de la table MAC</strong>. Le switch ne peut plus rien apprendre, il inonde toutes les trames, et l'attaquant écoute le trafic des autres comme sur un hub.</p>
+<p>La parade est la <strong>sécurité de port</strong> (port security) : on limite le nombre d'adresses MAC autorisées sur un port, et le switch réagit si une autre apparaît.</p></div>
+
+<div class="term"><span class="c"># Port security sur un port d'accès Cisco</span>
+interface FastEthernet0/1
+ switchport mode access                      <span class="c"># obligatoire avant port-security</span>
+ switchport port-security
+ switchport port-security maximum 1          <span class="c"># une seule MAC autorisée</span>
+ switchport port-security mac-address sticky <span class="c"># retenir la première vue</span>
+ switchport port-security violation shutdown <span class="c"># ou restrict, ou protect</span></div>
+<p>Les trois réactions : <code>protect</code> jette les trames de la MAC en trop sans rien dire ; <code>restrict</code> les jette et journalise ; <code>shutdown</code>, le réglage par défaut, coupe le port (état <em>err-disabled</em>) jusqu'à ce qu'un administrateur le réactive.</p>
+
+<h3>Les vidéos et lectures</h3>
+<ul>
+<li>Vos cours du semestre 1 : « Le matériel de couche 2 : le commutateur » et « Domaine de collision et de diffusion ».</li>
+<li>Le cours gratuit d'OpenClassrooms <a href="https://openclassrooms.edu/en/courses/6944606-concevez-votre-reseau-tcp-ip">Concevez votre réseau TCP/IP</a>, chapitre <a href="https://openclassrooms.edu/en/courses/6944606-concevez-votre-reseau-tcp-ip/7235367-connectez-vos-machines-et-votre-reseau">Connectez vos machines et votre réseau</a>.</li>
+</ul>
+
+<h3>Vérifie que tu as compris</h3>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 1</p>
+<p class="qcm-q">Avec quelle information le switch remplit-il sa table ?</p>
+<span role="button" data-composant="bouton" class="opt">La MAC de destination</span><span role="button" data-composant="bouton" class="opt">L'adresse IP source</span><span role="button" data-composant="bouton" class="opt">La MAC source et le port d'arrivée</span><span role="button" data-composant="bouton" class="opt">Le port de destination</span>
+<div class="qcm-exp">Il apprend avec la source : la MAC source de la trame est forcément derrière le port par lequel elle est entrée.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 2</p>
+<p class="qcm-q">La MAC de destination n'est pas dans la table. Que fait le switch ?</p>
+<span role="button" data-composant="bouton" class="opt">Il envoie la trame sur tous les ports sauf celui d'arrivée</span><span role="button" data-composant="bouton" class="opt">Il jette la trame</span><span role="button" data-composant="bouton" class="opt">Il demande au routeur</span><span role="button" data-composant="bouton" class="opt">Il attend que la table se remplisse</span>
+<div class="qcm-exp">C'est l'inondation. La destination répondra, le switch apprendra son port avec cette réponse, et les trames suivantes ne partiront plus que sur ce port.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 3</p>
+<p class="qcm-q">Combien de domaines de diffusion compte un switch de 24 ports, sans VLAN ?</p>
+<span role="button" data-composant="bouton" class="opt">24</span><span role="button" data-composant="bouton" class="opt">48</span><span role="button" data-composant="bouton" class="opt">0</span><span role="button" data-composant="bouton" class="opt">1</span>
+<div class="qcm-exp">Un seul : une diffusion entrée sur un port ressort sur les 23 autres. Il y a en revanche 24 domaines de collision, un par port.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 4</p>
+<p class="qcm-q">Quel équipement coupe un domaine de diffusion ?</p>
+<span role="button" data-composant="bouton" class="opt">Le switch</span><span role="button" data-composant="bouton" class="opt">Le routeur</span><span role="button" data-composant="bouton" class="opt">Le hub</span><span role="button" data-composant="bouton" class="opt">Le câble croisé</span>
+<div class="qcm-exp">Le routeur ne fait pas suivre les diffusions d'un réseau à l'autre. Les VLAN, à l'étape suivante, découpent aussi la diffusion à l'intérieur d'un même switch.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 5</p>
+<p class="qcm-q">Un port qui relie deux switchs et transporte trois VLAN est :</p>
+<span role="button" data-composant="bouton" class="opt">Un port d'accès</span><span role="button" data-composant="bouton" class="opt">Un port en mode hub</span><span role="button" data-composant="bouton" class="opt">Un port trunk, avec des trames étiquetées 802.1Q</span><span role="button" data-composant="bouton" class="opt">Un port de console</span>
+<div class="qcm-exp">Plusieurs VLAN sur un même lien : c'est un trunk. L'étiquette 802.1Q, ajoutée dans la trame, dit à quel VLAN chaque trame appartient.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 6</p>
+<p class="qcm-q">Pourquoi l'inondation de la table MAC permet-elle d'écouter le trafic des autres ?</p>
+<span role="button" data-composant="bouton" class="opt">La table pleine, le switch inonde toutes les trames, comme un hub</span><span role="button" data-composant="bouton" class="opt">Elle chiffre le trafic</span><span role="button" data-composant="bouton" class="opt">Elle donne à l'attaquant une adresse IP</span><span role="button" data-composant="bouton" class="opt">Elle éteint le switch</span>
+<div class="qcm-exp">Plus de place pour apprendre, donc toutes les destinations sont « inconnues » : chaque trame part sur tous les ports, y compris celui de l'attaquant.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 7</p>
+<p class="qcm-q">Quelle est la réaction par défaut de la sécurité de port quand une MAC non autorisée apparaît ?</p>
+<span role="button" data-composant="bouton" class="opt">protect</span><span role="button" data-composant="bouton" class="opt">restrict</span><span role="button" data-composant="bouton" class="opt">Rien, elle journalise seulement</span><span role="button" data-composant="bouton" class="opt">shutdown : le port est coupé</span>
+<div class="qcm-exp">Par défaut, <code>shutdown</code> : le port passe en <em>err-disabled</em> et ne sert plus jusqu'à ce qu'un administrateur le réactive.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 8</p>
+<p class="qcm-q">Une trame arrive par le port 2, et la table indique que sa destination est elle aussi derrière le port 2. Que fait le switch ?</p>
+<span role="button" data-composant="bouton" class="opt">Il la renvoie sur le port 2</span><span role="button" data-composant="bouton" class="opt">Il la jette : c'est le filtrage</span><span role="button" data-composant="bouton" class="opt">Il l'inonde</span><span role="button" data-composant="bouton" class="opt">Il la renvoie au routeur</span>
+<div class="qcm-exp">La destination a déjà reçu la trame par le même segment (un hub branché sur ce port, par exemple). La renvoyer ne servirait à rien : le switch filtre.</div></div>
+
+<h3>La pratique dans Packet Tracer</h3>
+<p>Prévoyez 40 minutes.</p>
+
+<div class="exo"><p class="exo-n">Partie A · Regarder le switch apprendre · 15 min</p>
+<ol>
+<li>Un switch 2960 et quatre PC sur les ports Fa0/1 à Fa0/4, adresses <code>192.168.1.1</code> à <code>192.168.1.4 /24</code>.</li>
+<li>Sur le switch : <code>clear mac address-table dynamic</code>, puis <code>show mac address-table</code>. La table doit être vide.</li>
+<li>En mode Simulation, filtres ARP et ICMP : <code>ping 192.168.1.3</code> depuis PC1. Regardez la question ARP sortir sur les ports 2, 3 et 4, puis la réponse ne sortir que sur le port 1.</li>
+<li>Repassez en temps réel et relisez la table. Quelles MAC contient-elle, et pourquoi pas celles de PC2 et PC4 ?</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie B · La sécurité de port · 20 min</p>
+<ol>
+<li>Sur Fa0/1, appliquez la configuration de sécurité de port ci-dessus.</li>
+<li>Faites un ping depuis PC1, puis <code>show port-security interface fa0/1</code> : la MAC de PC1 est retenue.</li>
+<li>Débranchez PC1 et branchez un nouveau PC sur Fa0/1, avec une autre adresse. Faites un ping. Que montre <code>show interfaces status</code> ?</li>
+<li>Remettez le port en service : <code>shutdown</code> puis <code>no shutdown</code> sur l'interface, après avoir rebranché PC1.</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie C · Cassez-le · 5 min</p>
+<ol>
+<li>Refaites la partie B avec <code>violation restrict</code>. Quelle différence avec <code>shutdown</code> ?</li>
+<li>Tapez <code>no switchport mode access</code> sur Fa0/1 avant <code>switchport port-security</code>. Que répond le switch ?</li>
+</ol>
+<details><summary>Ce que vous devez pouvoir expliquer</summary>
+<div class="copie"><p class="lab">Correction</p>
+<p><u>A.</u> La table contient les MAC de PC1 et de PC3 : PC1 a parlé (question ARP), PC3 a répondu. PC2 et PC4 ont reçu la diffusion mais n'ont rien envoyé, donc le switch n'a aucune trame d'eux pour apprendre leur port.</p>
+<p><u>B.</u> Le port passe en <em>err-disabled</em> : la nouvelle MAC est une violation, et la réaction par défaut coupe le port.</p>
+<p><u>C.1.</u> Avec <code>restrict</code>, le port reste ouvert pour la MAC autorisée ; les trames de l'intrus sont jetées et un compteur de violations augmente. Avec <code>shutdown</code>, tout le port est coupé.</p>
+<p><u>C.2.</u> Le switch refuse : la sécurité de port ne s'active que sur un port configuré explicitement en accès (ou en trunk), pas sur un port en mode dynamique.</p></div></details></div>
+
+<div class="warn"><p><b>Ce qui sert au NAC.</b> Le port du switch est le premier endroit où l'on peut dire non : la sécurité de port le fait avec une liste d'adresses MAC, qui se falsifient. Le NAC et le 802.1X font la même chose avec une vraie authentification : le port reste fermé tant que la machine n'a pas prouvé qui elle est. Et c'est encore le port, en accès, qui reçoit le VLAN que le serveur RADIUS a choisi.</p></div>
+
+<div class="fiche" data-bloc="general"><p class="lab">La fiche</p><dl>
+<dt>Le switch</dt><dd>Équipement de couche 2. <strong>Apprend avec la source</strong> (MAC source → port), <strong>décide avec la destination</strong>.</dd>
+<dt>Ses décisions</dt><dd>Destination connue : transfert sur un port. Inconnue ou diffusion : inondation sur tous les autres ports. Derrière le port d'arrivée : filtrage. Vieillissement : 300 s par défaut chez Cisco.</dd>
+<dt>Les domaines</dt><dd>Un domaine de collision par port ; un seul domaine de diffusion pour tout le switch, coupé par un routeur ou des VLAN.</dd>
+<dt>Les ports</dt><dd>Accès : une machine, un VLAN, trames sans étiquette. Trunk : plusieurs VLAN, trames étiquetées 802.1Q.</dd>
+<dt>Sécurité</dt><dd>Inondation de la table MAC (<code>macof</code>) : le switch se comporte en hub. Parade : sécurité de port (maximum, sticky, violation protect / restrict / shutdown).</dd>
+</dl></div>
