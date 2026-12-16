@@ -19,7 +19,7 @@ SCENES = [
 ("03-switch", "Poser le switch", [
 "Commence par le switch. Dans la boîte des appareils, clique sur Network Devices, puis sur Switches.",
 "Dans la case des modèles, prends le 2960, et pose-le dans l'espace de travail.",
-"Il s'appelle Switch0. Packet Tracer numérote tout à partir de zéro.",
+"Packet Tracer lui donne un nom, comme Switch0. Le numéro dépend de ce que tu as déjà posé : chez toi, ce peut être Switch1.",
 ]),
 ("04-pc", "Poser les deux PC", [
 "Maintenant les PC. Clique sur End Devices, puis encore sur End Devices dans la rangée du dessous.",
@@ -41,21 +41,21 @@ SCENES = [
 "Fais la même chose sur PC1, avec l'adresse 192.168.1.20.",
 ]),
 ("07-simulation", "Passer en mode Simulation", [
-"Avant d'envoyer quoi que ce soit, passe en mode Simulation, avec l'onglet en bas à droite.",
-"Le panneau de simulation s'ouvre. Clique sur Edit Filters, puis sur All/None pour tout décocher.",
-"Dans l'onglet IPv4, coche seulement ARP et ICMP. Tu ne verras que ces deux protocoles.",
+"Avant d'envoyer quoi que ce soit, passe en mode Simulation, avec le bouton en bas à droite.",
+"Le panneau de simulation s'ouvre à droite. Sous Event List Filters, clique sur Show All/None pour tout masquer.",
+"Puis clique sur Edit Filters, et dans l'onglet IPv4, coche seulement ARP et ICMP. Tu ne verras que ces deux protocoles.",
 ]),
 ("08-ping", "Lancer le ping", [
 "Clique sur PC0, onglet Desktop, puis Command Prompt.",
 "Tape ping 192.168.1.20, et appuie sur Entrée.",
 "Rien ne part encore : en mode Simulation, c'est toi qui fais avancer le temps.",
-"Dans le panneau, clique sur Capture/Forward. Une enveloppe apparaît sur PC0 : c'est la question ARP.",
+"Dans les Play Controls, clique sur le troisième bouton, la flèche contre une barre : il avance d'un pas. Une enveloppe apparaît sur PC0 : c'est la question ARP.",
 ]),
 ("09-arp", "Regarder la question ARP", [
-"Clique encore sur Capture/Forward. L'enveloppe arrive au switch, qui la copie vers PC1.",
+"Clique encore sur ce bouton d'avance. L'enveloppe arrive au switch, qui la copie vers PC1.",
 "Clique sur l'enveloppe pour l'ouvrir. La fenêtre PDU Information s'affiche.",
-"Va dans l'onglet Inbound PDU Details. Dans la partie Ethernet, la MAC de destination est FFFF.FFFF.FFFF : c'est la diffusion.",
-"Continue avec Capture/Forward. PC1 répond directement à PC0, puis le ping ICMP part, et revient.",
+"Dès l'onglet OSI Model, la couche 2 montre la destination FFFF.FFFF.FFFF : c'est la diffusion. L'onglet Inbound PDU Details en donne le détail.",
+"Continue avec le bouton d'avance. PC1 répond directement à PC0, puis le ping ICMP part, et revient.",
 ]),
 ("10-arp-a", "Vérifier la table ARP", [
 "Repasse en mode Realtime, avec l'onglet en bas à droite.",
@@ -66,8 +66,8 @@ SCENES = [
 ("11-routeur", "Ajouter le routeur et le serveur", [
 "Dans Network Devices, ouvre Routers, et pose un 2911 à droite du switch.",
 "Pose un deuxième switch 2960 à droite du routeur, puis un serveur, dans End Devices, à droite de ce switch.",
-"Avec le câble droit : Switch0, port FastEthernet0/3, vers le routeur, port GigabitEthernet0/0.",
-"Puis le routeur, port GigabitEthernet0/1, vers Switch1, port FastEthernet0/1. Et le serveur, FastEthernet0, vers Switch1, port FastEthernet0/2.",
+"Avec le câble droit : le premier switch, port FastEthernet0/3, vers le routeur, port GigabitEthernet0/0.",
+"Puis le routeur, port GigabitEthernet0/1, vers le deuxième switch, port FastEthernet0/1. Et le serveur, FastEthernet0, vers ce deuxième switch, port FastEthernet0/2.",
 "Les triangles côté routeur restent rouges : sur un routeur Cisco, une interface est éteinte tant qu'on ne l'allume pas.",
 ]),
 ("12-cli", "Configurer le routeur", [
@@ -83,7 +83,7 @@ SCENES = [
 ]),
 ("14-ping-serveur", "Le ping vers le serveur", [
 "Repasse en mode Simulation, et depuis PC0, tape ping 192.168.2.10.",
-"Avance avec Capture/Forward, et ouvre la question ARP : PC0 demande l'adresse 192.168.1.1, sa passerelle, et pas celle du serveur.",
+"Avance pas à pas avec le bouton d'avance, et ouvre la question ARP : PC0 demande l'adresse 192.168.1.1, sa passerelle, et pas celle du serveur.",
 "Ouvre ensuite le paquet ICMP avant le routeur, puis après. Les adresses MAC changent, les adresses IP restent les mêmes.",
 "Le premier ping peut se perdre pendant que les tables ARP se remplissent. Ce n'est pas une panne : relance le ping.",
 ]),
@@ -101,7 +101,7 @@ EXTRA = [
     (r'\bFFFF\.FFFF\.FFFF\b', 'F F F F, F F F F, F F F F'),
     (r'\barp -a\b', 'arp tiret a'), (r'\bARP\b', 'A R P'), (r'\bICMP\b', 'I C M P'), (r'\bIPv4\b', 'I P v quatre'),
     (r'\bCLI\b', 'C L I'), (r'\bPDU\b', 'P D U'), (r'\bVLAN\b', 'vé lane'),
-    (r'Capture/Forward', 'Capture Forward'), (r'All/None', 'All None'),
+    (r'Show All/None', 'Show All None'), (r'couche 2', 'couche deux'), (r'\bOSI\b', 'O S I'),
     (r'Ethernet(\d)/(\d)', lambda m: 'Ethernet %s slash %s' % (nombre(int(m.group(1))), nombre(int(m.group(2))))),
     (r'Ethernet(\d)\b', lambda m: 'Ethernet ' + nombre(int(m.group(1)))),
     (r'(\d+\.\d+\.\d+\.\d+) (255\.)', r'\1, \2'),
