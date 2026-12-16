@@ -22,9 +22,16 @@ MODELES = {'Switches': ['2960', '3560', '3650', 'Switch-PT', 'Bridge-PT'],
            'End Devices': ['PC', 'Laptop', 'Server', 'Printer', 'Phone'],
            'Connections': ['Auto', 'Console', 'Copper Straight-Through', 'Copper Cross-Over', 'Fiber']}
 
-def cat_xy(k): return (40 + k * 64, Y_BAS + 30)
-def sous_xy(k): return (40 + k * 64, Y_BAS + 100)
-def modele_xy(k): return (470 + k * 92, Y_BAS + 62)
+def cat_xy(k): return (34 + k * 62, Y_BAS + 58)
+def sous_xy(k): return (34 + k * 62, Y_BAS + 116)
+def modele_xy(k): return (470 + k * 92, Y_BAS + 76)
+
+NUIT, NUIT2 = (22, 44, 82), (44, 92, 160)      # les barres bleu nuit de Packet Tracer 8
+REALTIME_XY, SIM_XY = (1112, Y_BAS + 15), (1220, Y_BAS + 15)
+PX0 = 900                                      # bord gauche du panneau Simulation
+AVANCE_XY = (PX0 + 240, 414)                   # 3e bouton des Play Controls : avancer d'un pas
+EDIT_XY, SHOWALL_XY = (PX0 + 96, 534), (PX0 + 282, 534)
+TOUS = 'ACL Filter, ARP, BGP, Bluetooth, CAPWAP, CDP, DHCP, DHCPv6, DNS, DTP, EAPOL, EIGRP, FTP, H.323, HSRP, HTTP, HTTPS, ICMP, …'
 
 def icone_cat(P, x, y, nom, a=1.0):
     """Petites icônes simples, une par famille."""
@@ -40,13 +47,29 @@ def icone_cat(P, x, y, nom, a=1.0):
     else:
         P.cercle(x, y, 11, fond='blanc', bord='gris', ep=2, a=a)
 
+def boutons_lecture(P, cx, cy, t=34, hl=None, a=1.0, fond=NUIT2):
+    """Les trois boutons sans texte : revenir, lecture/pause, avancer d'un pas (le 3e)."""
+    for k in range(3):
+        x = cx + (k - 1) * (t + 8)
+        on = hl == k
+        P.rect(x - t / 2, cy - t / 2, t, t, fond=(255, 214, 102) if on else fond, bord='rouge' if on else 'blanc', r=4, ep=3 if on else 1, a=a)
+        col = 'encre' if on else 'blanc'
+        h = t * 0.28
+        if k == 0:
+            P.rect(x - h - 2, cy - h, 3, 2 * h, fond=col, r=0, ep=0, a=a)
+            P.d.polygon([((x + h) * S, (cy - h) * S), ((x + h) * S, (cy + h) * S), ((x - h + 2) * S, cy * S)], fill=P._c(col, a))
+        elif k == 1:
+            P.rect(x - h, cy - h, 4, 2 * h, fond=col, r=0, ep=0, a=a); P.rect(x + h - 4, cy - h, 4, 2 * h, fond=col, r=0, ep=0, a=a)
+        else:
+            P.d.polygon([((x - h) * S, (cy - h) * S), ((x - h) * S, (cy + h) * S), ((x + h - 2) * S, cy * S)], fill=P._c(col, a))
+            P.rect(x + h - 1, cy - h, 3, 2 * h, fond=col, r=0, ep=0, a=a)
+
 def ecran(P, sim=False, cat=None, sous=None, modele=None, sim_panel=False, titre_fichier='Cisco Packet Tracer (écran redessiné)'):
     # barre de menus et d'outils
     P.rect(0, 0, W, 30, fond=GRIS_UI, r=0, ep=0)
     P.texte(14, 15, 'File   Edit   Options   View   Tools   Extensions   Window   Help', 15, 'gris', 400, 'lm')
     P.texte(W - 14, 15, titre_fichier, 14, 'gris', 400, 'rm')
     P.rect(0, 30, W, 34, fond=(244, 246, 249), r=0, ep=0)
-    P.ligne([(0, 64), (W, 64)], GRIS_BORD, 1)
     outils = ['Select', 'Inspect', 'Delete', 'Note', 'PDU']
     for k, o in enumerate(outils):
         x = 30 + k * 44
@@ -61,26 +84,44 @@ def ecran(P, sim=False, cat=None, sous=None, modele=None, sim_panel=False, titre
             P.cercle(x - 2, 46, 6, bord='encre', ep=2); P.ligne([(x + 2, 50), (x + 7, 55)], 'encre', 2.5)
         else:
             P.rect(x - 8, 40, 16, 14, fond=(250, 240, 180), bord='orange', r=1, ep=1)
+    # barre Logical / Physical
+    P.rect(0, 64, W, 24, fond=NUIT, r=0, ep=0)
+    P.rect(4, 66, 74, 20, fond=NUIT2, bord='blanc', r=4, ep=1); P.texte(41, 76, 'Logical', 13, 'blanc', 700, 'mm')
+    P.rect(84, 66, 74, 20, fond=NUIT, bord=(120, 140, 170), r=4, ep=1); P.texte(121, 76, 'Physical', 13, (200, 210, 225), 400, 'mm')
+    P.texte(W - 12, 76, 'Root', 12, (200, 210, 225), 400, 'rm')
     # espace de travail
-    P.rect(0, 64, W, Y_BAS - 64, fond='blanc', r=0, ep=0)
-    # zone du bas
-    P.rect(0, Y_BAS, W, H - Y_BAS, fond=GRIS_UI, r=0, ep=0)
-    P.ligne([(0, Y_BAS), (W, Y_BAS)], GRIS_BORD, 1.5)
+    P.rect(0, 88, W, Y_BAS - 88, fond='blanc', r=0, ep=0)
+    # barre du bas : le temps, puis Event List / Realtime / Simulation à droite
+    P.rect(0, Y_BAS, W, 30, fond=NUIT, r=0, ep=0)
+    P.texte(14, Y_BAS + 15, 'Time: 00:01:12', 13, 'blanc', 400, 'lm', mono=True)
+    if sim:
+        P.texte(160, Y_BAS + 15, 'PLAY CONTROLS:', 12, 'blanc', 600, 'lm')
+        boutons_lecture(P, 300, Y_BAS + 15, t=22)
+    else:
+        P.texte(160, Y_BAS + 15, 'POWER CYCLE DEVICES', 11, (200, 210, 225), 600, 'lm')
+        P.d.polygon([(318 * S, (Y_BAS + 8) * S), (318 * S, (Y_BAS + 22) * S), (326 * S, (Y_BAS + 15) * S)], fill=P._c('blanc'))
+        P.d.polygon([(326 * S, (Y_BAS + 8) * S), (326 * S, (Y_BAS + 22) * S), (334 * S, (Y_BAS + 15) * S)], fill=P._c('blanc'))
+        P.texte(342, Y_BAS + 15, 'FAST FORWARD TIME', 11, 'blanc', 600, 'lm')
+    for (n, cx, w), actif in [(('Event List', 1010, 84), False), (('Realtime', REALTIME_XY[0], 100), not sim), (('Simulation', SIM_XY[0], 108), sim)]:
+        P.rect(cx - w / 2, Y_BAS + 3, w, 24, fond=NUIT2 if actif else NUIT, bord='blanc', r=8, ep=1.5 if actif else 1)
+        P.texte(cx, Y_BAS + 15, n, 14, 'blanc', 700 if actif else 400, 'mm')
+    # boîte des appareils
+    P.rect(0, Y_BAS + 30, W, H - Y_BAS - 30, fond=GRIS_UI, r=0, ep=0)
     for k, n in enumerate(CATS):
         x, y = cat_xy(k)
-        if n == cat: P.rect(x - 26, y - 24, 52, 48, fond=BLEU_SEL, bord='bleu', r=6, ep=2)
+        if n == cat: P.rect(x - 25, y - 21, 50, 42, fond=BLEU_SEL, bord='bleu', r=6, ep=2)
         icone_cat(P, x, y, n)
-    P.ligne([(10, Y_BAS + 64), (400, Y_BAS + 64)], GRIS_BORD, 1)
+    P.ligne([(8, Y_BAS + 86), (400, Y_BAS + 86)], GRIS_BORD, 1)
     for k, n in enumerate(SOUS.get(cat, [])):
         x, y = sous_xy(k)
-        if n == sous: P.rect(x - 28, y - 28, 56, 52, fond=BLEU_SEL, bord='bleu', r=6, ep=2)
+        if n == sous: P.rect(x - 28, y - 26, 56, 46, fond=BLEU_SEL, bord='bleu', r=6, ep=2)
         P.rect(x - 12, y - 18, 24, 18, fond='blanc', bord='gris', r=3, ep=1.5)
-        P.texte(x, y + 10, n if len(n) < 11 else n[:10] + '…', 11, 'encre', 600, 'mm')
-    P.texte(205, H - 14, (cat or '') + ((' › ' + sous) if sous else ''), 14, 'gris', 600, 'mm')
-    P.rect(420, Y_BAS + 12, 520, H - Y_BAS - 24, fond='blanc', bord=GRIS_BORD, r=6, ep=1)
+        P.texte(x, y + 8, n if len(n) < 11 else n[:10] + '…', 11, 'encre', 600, 'mm')
+    P.texte(205, H - 9, (cat or '') + ((' › ' + sous) if sous else ''), 12, 'gris', 600, 'mm')
+    P.rect(420, Y_BAS + 38, 520, H - Y_BAS - 44, fond='blanc', bord=GRIS_BORD, r=6, ep=1)
     for k, m in enumerate(MODELES.get(sous, [])):
         x, y = modele_xy(k)
-        if m == modele: P.rect(x - 44, y - 38, 88, 92, fond=BLEU_SEL, bord='bleu', r=6, ep=2)
+        if m == modele: P.rect(x - 44, y - 32, 88, 82, fond=BLEU_SEL, bord='bleu', r=6, ep=2)
         if sous == 'Connections':
             col = {'Console': 'bleu', 'Fiber': 'orange'}.get(m, 'encre')
             P.ligne([(x - 26, y + 6), (x + 26, y - 18)], col, 3, pointille=5 if m == 'Copper Cross-Over' else None)
@@ -88,46 +129,50 @@ def ecran(P, sim=False, cat=None, sous=None, modele=None, sim_panel=False, titre
             P.rect(x - 22, y - 26, 44, 30, fond='fond_bleu', bord='encre', r=4, ep=1.5)
         mots = m.split(' ')
         for j, l in enumerate(mots if len(m) > 12 else [m]):
-            P.texte(x, y + 20 + j * 16, l, 13, 'encre', 600, 'mm')
-    # onglets Realtime / Simulation
-    for k, (n, actif) in enumerate([('Realtime', not sim), ('Simulation', sim)]):
-        x = 1010 + k * 130
-        P.rect(x, H - 46, 120, 34, fond='blanc' if actif else GRIS_UI, bord='bleu' if actif else GRIS_BORD, r=6, ep=2 if actif else 1)
-        P.texte(x + 60, H - 29, n, 16, 'bleu' if actif else 'gris', 700 if actif else 400, 'mm')
-    P.texte(1010, Y_BAS + 30, 'Time: 00:01:12', 14, 'gris', 400, 'lm', mono=True)
-    if not sim:
-        P.rect(1150, Y_BAS + 18, 112, 26, fond='blanc', bord=GRIS_BORD, r=4, ep=1)
-        P.texte(1206, Y_BAS + 31, 'Fast Forward Time', 11, 'encre', 600, 'mm')
+            P.texte(x, y + 18 + j * 14, l, 12, 'encre', 600, 'mm')
+    # à droite : les scénarios de PDU
+    P.rect(960, Y_BAS + 38, 312, H - Y_BAS - 44, fond='blanc', bord=GRIS_BORD, r=6, ep=1)
+    P.texte(972, Y_BAS + 56, 'Scenario 0', 12, 'encre', 400, 'lm')
+    P.texte(1060, Y_BAS + 56, 'Fire   Last Status   Source   Destination   Type', 11, 'gris', 600, 'lm')
     if sim_panel:
         panneau_simulation(P, **(sim_panel if isinstance(sim_panel, dict) else {}))
 
-def panneau_simulation(P, lignes=(), surligne=None, filtres=False, cf=False):
-    x0 = 900
-    P.rect(x0, 64, W - x0, Y_BAS - 64, fond=(248, 250, 252), r=0, ep=0)
-    P.ligne([(x0, 64), (x0, Y_BAS)], GRIS_BORD, 1.5)
-    P.texte(x0 + 14, 84, 'Simulation Panel', 17, 'encre', 700, 'lm')
-    P.texte(x0 + 14, 112, 'Event List', 14, 'gris', 700, 'lm')
-    cols = [('Time', 0), ('Last Device', 52), ('At Device', 150), ('Type', 240), ('Info', 316)]
-    for n, dx in cols: P.texte(x0 + 14 + dx, 134, n, 12, 'gris', 700, 'lm')
+def panneau_simulation(P, lignes=(), surligne=None, filtres='arp', cf=False, hl=None):
+    """Le panneau Simulation de Packet Tracer 8. filtres : 'tous', 'aucun' ou 'arp' ; hl : 'avance', 'edit', 'showall'."""
+    if filtres is True: filtres = 'arp'
+    if filtres is False: filtres = 'tous'
+    if cf: hl = hl or 'avance'
+    x0 = PX0
+    P.rect(x0, 88, W - x0, Y_BAS - 88, fond=(248, 250, 252), r=0, ep=0)
+    P.ligne([(x0, 88), (x0, Y_BAS)], GRIS_BORD, 1.5)
+    P.texte(x0 + 12, 102, 'Simulation Panel', 15, 'encre', 700, 'lm')
+    P.texte(x0 + 12, 124, 'Event List', 13, 'encre', 600, 'lm')
+    P.rect(x0 + 8, 134, W - x0 - 16, 196, fond='blanc', bord=GRIS_BORD, r=2, ep=1)
+    cols = [('Vis.', 0), ('Time(sec)', 34), ('Last Device', 100), ('At Device', 188), ('Type', 270), ('Info', 330)]
+    for n, dx in cols: P.texte(x0 + 14 + dx, 146, n, 11, 'gris', 700, 'lm')
     for k, l in enumerate(lignes[-8:]):
-        y = 156 + k * 24
-        if surligne == k: P.rect(x0 + 6, y - 11, W - x0 - 12, 22, fond=BLEU_SEL, r=3, ep=0)
-        for (n, dx), v in zip(cols, l):
-            if n == 'Info': P.rect(x0 + 14 + dx, y - 7, 14, 14, fond='vert' if v == 'ARP' else 'violet', r=2, ep=0)
-            else: P.texte(x0 + 14 + dx, y, v, 12, 'encre', 600 if n == 'Type' else 400, 'lm')
-    yb = 392
-    P.texte(x0 + 14, yb, 'Play Controls', 14, 'gris', 700, 'lm')
-    for k, n in enumerate(['Back', 'Auto Capture / Play', 'Capture/Forward']):
-        x = x0 + 14 + [0, 64, 222][k]; w = [56, 150, 140][k]
-        on = cf and n == 'Capture/Forward'
-        P.rect(x, yb + 14, w, 30, fond=BLEU_SEL if on else 'blanc', bord='bleu' if on else GRIS_BORD, r=5, ep=2 if on else 1)
-        P.texte(x + w / 2, yb + 29, n, 12, 'bleu' if on else 'encre', 700 if on else 400, 'mm')
-    P.texte(x0 + 14, yb + 70, 'Event List Filters', 14, 'gris', 700, 'lm')
-    P.texte(x0 + 14, yb + 92, 'Visible Events: ARP, ICMP' if filtres else 'Visible Events: (tous)', 12, 'encre', 400, 'lm')
-    P.rect(x0 + 14, yb + 108, 110, 28, fond='blanc', bord=GRIS_BORD, r=5, ep=1)
-    P.texte(x0 + 69, yb + 122, 'Edit Filters', 12, 'encre', 600, 'mm')
-    P.rect(x0 + 134, yb + 108, 110, 28, fond='blanc', bord=GRIS_BORD, r=5, ep=1)
-    P.texte(x0 + 189, yb + 122, 'Show All/None', 12, 'encre', 600, 'mm')
+        y = 168 + k * 22
+        if surligne == k: P.rect(x0 + 9, y - 10, W - x0 - 18, 20, fond=(52, 120, 200), r=0, ep=0)
+        col = 'blanc' if surligne == k else 'encre'
+        if surligne == k: P.texte(x0 + 14, y, 'Visible', 11, col, 600, 'lm')
+        for (n, dx), v in zip(cols[1:], l):
+            if n == 'Info': P.rect(x0 + 14 + dx, y - 6, 12, 12, fond='vert' if v == 'ARP' else 'violet', r=2, ep=0)
+            else: P.texte(x0 + 14 + dx, y, v, 11, col, 600 if n == 'Type' else 400, 'lm')
+    P.rect(x0 + 8, 340, 116, 24, fond=NUIT2, r=4, ep=0); P.texte(x0 + 66, 352, 'Reset Simulation', 11, 'blanc', 600, 'mm')
+    P.rect(x0 + 134, 345, 13, 13, fond='blanc', bord='encre', r=2, ep=1.2); P.ligne([(x0 + 136, 351), (x0 + 140, 356), (x0 + 146, 346)], 'encre', 1.8)
+    P.texte(x0 + 154, 352, 'Constant Delay', 12, 'encre', 400, 'lm')
+    P.texte(x0 + 12, 384, 'Play Controls', 13, 'encre', 600, 'lm')
+    boutons_lecture(P, x0 + 190, AVANCE_XY[1], t=34, hl=2 if hl == 'avance' else None)
+    P.ligne([(x0 + 14, 444), (W - 14, 444)], (52, 120, 200), 3); P.cercle(x0 + 190, 444, 6, fond='blanc', bord='gris', ep=1)
+    P.texte(x0 + 12, 464, 'Event List Filters - Visible Events', 12, 'encre', 600, 'lm')
+    if filtres == 'arp':
+        P.texte(x0 + 12, 486, 'ARP, ICMP', 13, 'encre', 700, 'lm')
+    elif filtres == 'tous':
+        P.texte(x0 + 12, 484, TOUS[:58], 10, 'encre', 400, 'lm'); P.texte(x0 + 12, 500, TOUS[58:], 10, 'encre', 400, 'lm')
+    for (n, (cx, cy)), cle in [(('Edit Filters', EDIT_XY), 'edit'), (('Show All/None', SHOWALL_XY), 'showall')]:
+        on = hl == cle
+        P.rect(cx - 86, cy - 13, 172, 26, fond=(255, 214, 102) if on else NUIT2, bord='rouge' if on else NUIT2, r=4, ep=3 if on else 0)
+        P.texte(cx, cy, n, 12, 'encre' if on else 'blanc', 700 if on else 600, 'mm')
 
 def curseur(P, x, y, clic=0.0, a=1.0):
     if a <= 0: return
@@ -256,8 +301,8 @@ def s_intro(P, c):
 
 def s_ecran(P, c):
     ecran(P, cat='Network Devices', sous='Switches')
-    zones = [(0, (6, 70, W - 12, Y_BAS - 76), "Espace de travail"), (1, (4, Y_BAS + 4, 940, H - Y_BAS - 8), "Boîte des appareils"),
-             (2, (1002, H - 52, 268, 46), "Realtime / Simulation")]
+    zones = [(0, (6, 92, W - 12, Y_BAS - 98), "Espace de travail"), (1, (4, Y_BAS + 32, 940, H - Y_BAS - 36), "Boîte des appareils"),
+             (2, (1056, Y_BAS - 2, 222, 34), "Realtime / Simulation")]
     for i, (x, y, w, h), s in zones:
         if c.apres(i):
             actif = not c.apres(i + 1) if i < 2 else True
@@ -266,9 +311,9 @@ def s_ecran(P, c):
     if c.apres(1) and not c.apres(2):
         a = c.p(1, 0.2, 0.5)
         bulle(P, "Familles en haut, sous-familles en dessous, modèles à droite", a)
-        P.fleche(500, 160, 200, Y_BAS + 20, 'rouge', 3, a=a); P.fleche(640, 160, 200, Y_BAS + 92, 'rouge', 3, a=c.p(1, 0.45, 0.5))
-        P.fleche(780, 160, 640, Y_BAS + 40, 'rouge', 3, a=c.p(1, 0.7, 0.5))
-    if c.apres(2): bulle(P, "Realtime : le temps réel ; Simulation : trame par trame", c.p(2, 0.2, 0.5))
+        P.fleche(500, 160, 200, Y_BAS + 40, 'rouge', 3, a=a); P.fleche(640, 160, 200, Y_BAS + 96, 'rouge', 3, a=c.p(1, 0.45, 0.5))
+        P.fleche(780, 160, 640, Y_BAS + 46, 'rouge', 3, a=c.p(1, 0.7, 0.5))
+    if c.apres(2): bulle(P, "Realtime : le temps réel ; Simulation : trame par trame", c.p(2, 0.2, 0.5), y=440)
 
 def s_switch(P, c):
     cat = 'Network Devices' if c.apres(0, 0.35) else None
@@ -287,7 +332,7 @@ def s_switch(P, c):
             if c.apres(1, 0.45): switch(P, cx, cy, '', a=0.6); curseur(P, cx + 20, cy + 10)
         else:
             switch(P, *A_POS['Switch0'], 'Switch0' if c.apres(2) else '', '2960' if c.apres(2) else '')
-    if c.apres(2): bulle(P, "Packet Tracer numérote à partir de zéro", c.p(2, 0.3, 0.5))
+    if c.apres(2): bulle(P, "Switch0, ou Switch1 chez toi : le numéro dépend de l'ordre de pose", c.p(2, 0.3, 0.5), y=440)
 
 def s_pc(P, c):
     cat = 'End Devices' if c.apres(0, 0.3) else 'Network Devices'
@@ -375,24 +420,28 @@ def lignes_events(n):
     return base[:n]
 
 def s_simulation(P, c):
-    ecran(P, sim=True, sim_panel={'filtres': c.apres(2, 0.6)})
+    sim = c.apres(0, 0.6)
+    filtres = 'arp' if c.apres(2, 0.55) else ('aucun' if c.apres(1, 0.5) else 'tous')
+    hl = 'showall' if c.apres(1, 0.35) and not c.apres(2, 0.1) else ('edit' if c.apres(2, 0.1) and not c.apres(2, 0.3) else None)
+    ecran(P, sim=sim, sim_panel={'filtres': filtres, 'hl': hl} if sim else False)
     appareils(P, A_POS, ['PC0', 'PC1', 'Switch0'])
     cable(P, A_POS, 'PC0', 'Switch0'); cable(P, A_POS, 'PC1', 'Switch0')
-    if not c.apres(1): deplace(P, c, 0, 0.3, 0.9, (640, 300), (1200, H - 29))
-    if c.apres(1, 0.3):
-        a = c.p(1, 0.3, 0.5)
-        fenetre(P, 330, 110, 540, 400, 'Edit Filters', ['IPv4', 'IPv6', 'Misc'], 'IPv4', a=a)
+    if not c.apres(1): deplace(P, c, 0, 0.2, 0.9, (640, 300), SIM_XY)
+    elif not c.apres(2):
+        deplace(P, c, 1, 0.1, 0.8, SIM_XY, SHOWALL_XY)
+        if c.apres(1, 0.5): bulle(P, "Show All/None : plus aucun événement visible", c.p(1, 0.5, 0.4), y=440)
+    else:
+        deplace(P, c, 2, 0.0, 0.5, SHOWALL_XY, EDIT_XY)
+    if c.apres(2, 0.3):
+        a = c.p(2, 0.3, 0.4)
+        fenetre(P, 260, 110, 600, 380, 'Edit Filters', ['IPv4', 'IPv6', 'Misc'], 'IPv4', a=a)
         protos = ['ACL Filter', 'ARP', 'BGP', 'CDP', 'DHCP', 'DNS', 'EIGRP', 'HTTP', 'ICMP', 'NTP', 'OSPF', 'RIP', 'STP', 'TCP', 'UDP']
-        coche = (lambda n: n in ('ARP', 'ICMP')) if c.apres(2, 0.3) else ((lambda n: False) if c.apres(1, 0.7) else (lambda n: True))
         for k, n in enumerate(protos):
-            x, y = 360 + (k // 5) * 170, 200 + (k % 5) * 44
-            on = coche(n)
+            x, y = 300 + (k // 5) * 190, 210 + (k % 5) * 50
+            on = n in ('ARP', 'ICMP') and c.apres(2, 0.55)
             P.rect(x, y - 10, 20, 20, fond='bleu' if on else 'blanc', bord='encre', r=3, ep=1.5, a=a)
             if on: P.ligne([(x + 4, y), (x + 9, y + 6), (x + 17, y - 6)], 'blanc', 2.5, a=a)
-            hl = n in ('ARP', 'ICMP') and c.apres(2, 0.3)
-            P.texte(x + 30, y, n, 15, 'rouge' if hl else 'encre', 700 if hl else 400, 'lm', a=a)
-        P.rect(360, 450, 130, 32, fond=BLEU_SEL if c.apres(1, 0.6) and not c.apres(2) else 'blanc', bord='bleu', r=5, ep=1.5, a=a)
-        P.texte(425, 466, 'Show All/None', 13, 'bleu', 700, 'mm', a=a)
+            P.texte(x + 30, y, n, 15, 'rouge' if on else 'encre', 700 if on else 400, 'lm', a=a)
 
 def s_ping(P, c):
     cf = c.apres(3, 0.3)
@@ -412,8 +461,8 @@ def s_ping(P, c):
     else:
         x, y = A_POS['PC0']
         env(P, [(x, y - 30), (x, y - 30)], 0, 'vert')
-        bulle(P, "Capture/Forward : une étape à chaque clic", c.p(3, 0.1, 0.5))
-        deplace(P, c, 3, 0.0, 0.6, (700, 300), (900 + 14 + 222 + 70, 392 + 29))
+        bulle(P, "3e bouton des Play Controls : un pas à chaque clic", c.p(3, 0.1, 0.5), y=440)
+        deplace(P, c, 3, 0.0, 0.6, (700, 300), AVANCE_XY)
 
 def s_arp(P, c):
     n = 3 if not c.apres(3) else 8
@@ -430,8 +479,8 @@ def s_arp(P, c):
             deplace(P, c, 1, 0.0, 0.6, (700, 300), (ex, ey - 16))
             a = c.p(1, 0.3, 0.5)
             fenetre(P, 300, 90, 580, 440, 'PDU Information at Device: PC1', ['OSI Model', 'Inbound PDU Details', 'Outbound PDU Details'],
-                    'Inbound PDU Details' if c.apres(2) else 'OSI Model', a=a, lo=170)
-            if c.apres(2):
+                    'Inbound PDU Details' if c.apres(2, 0.62) else 'OSI Model', a=a, lo=170)
+            if c.apres(2, 0.62):
                 lig = [('Ethernet II', None), ('PREAMBLE: 101010…1011', None), ('DEST ADDR: FFFF.FFFF.FFFF', 'rouge'),
                        ('SRC ADDR: 0001.6420.0A01', None), ('TYPE: 0x0806', None), ('ARP', None),
                        ('TARGET IP: 192.168.1.20', None), ('SOURCE IP: 192.168.1.10', None)]
@@ -439,9 +488,7 @@ def s_arp(P, c):
                     P.texte(330, 196 + k * 34, l, 17, col or 'encre', 700 if col or k in (0, 5) else 400, 'lm', mono=k not in (0, 5), a=a)
                 P.rect(320, 196 + 2 * 34 - 16, 400, 32, bord='rouge', r=4, ep=2.5, a=c.p(2, 0.5, 0.4))
             else:
-                P.texte(330, 200, 'In Layers', 16, 'gris', 700, 'lm', a=a); P.texte(620, 200, 'Out Layers', 16, 'gris', 700, 'lm', a=a)
-                for k in range(3):
-                    P.texte(330, 240 + k * 36, 'Layer %d' % (3 - k), 15, 'encre', 400, 'lm', a=a)
+                vue_osi(P, a, c.p(2, 0.1, 0.4) if c.apres(2) else 0.0)
     else:
         q = c.lin(3, 0.05, 4.5)
         segs = [([A_POS['PC1'], s0, A_POS['PC0']], 'vert'), ([A_POS['PC0'], s0, A_POS['PC1']], 'violet'), ([A_POS['PC1'], s0, A_POS['PC0']], 'violet')]
@@ -450,11 +497,31 @@ def s_arp(P, c):
         env(P, [(x, y - 10) for x, y in pts], qq, col)
         bulle(P, ["Réponse ARP : directe, vers PC0", "Le ping ICMP part…", "… et revient"][k], 1.0, 'vert' if k == 0 else 'violet')
 
+def vue_osi(P, a, hl):
+    """L'onglet OSI Model : couches entrantes à gauche, sortantes à droite."""
+    P.rect(312, 164, 556, 52, bord=GRIS_BORD, r=2, ep=1, a=a)
+    for k, l in enumerate(['At Device: PC1', 'Source: PC0', 'Destination: Broadcast']):
+        P.texte(320, 176 + k * 15, l, 12, 'encre', 400, 'lm', a=a)
+    for x, titre_, l2 in [(312, 'In Layers', ['Layer 2: Ethernet II Header', '0001.6420.0A01 >> FFFF.FFFF.FFFF', 'ARP Packet Src. IP: 192.168.1.10,', 'Dest. IP: 192.168.1.20']),
+                          (600, 'Out Layers', ['Layer 2: Ethernet II Header', '0060.70A1.1B02 >> 0001.6420.0A01', 'ARP Packet Src. IP: 192.168.1.20,', 'Dest. IP: 192.168.1.10'])]:
+        P.texte(x, 230, titre_, 13, 'encre', 700, 'lm', a=a)
+        for k in range(5):
+            P.rect(x, 242 + k * 20, 268, 18, fond=(236, 238, 241), bord=GRIS_BORD, r=0, ep=1, a=a)
+            P.texte(x + 6, 251 + k * 20, 'Layer%d' % (7 - k), 11, (170, 176, 184), 400, 'lm', a=a)
+        P.rect(x, 342, 268, 76, fond='blanc', bord=GRIS_BORD, r=0, ep=1, a=a)
+        for k, l in enumerate(l2):
+            P.texte(x + 6, 353 + k * 17, l, 12, 'encre', 400, 'lm', a=a)
+        P.rect(x, 420, 268, 22, fond=(255, 250, 200) if x == 312 else (236, 238, 241), bord=GRIS_BORD, r=0, ep=1, a=a)
+        P.texte(x + 6, 431, 'Layer 1: Port FastEthernet0', 12, 'encre', 400, 'lm', a=a)
+    if hl > 0:
+        P.rect(310, 361, 272, 18, bord='rouge', r=3, ep=2.5, a=hl * a)
+        P.texte(590, 488, 'FFFF.FFFF.FFFF : la diffusion', 17, 'rouge', 700, 'mm', a=hl * a)
+
 def s_arp_a(P, c):
     ecran(P, sim=not c.apres(0, 0.3), cat='End Devices', sous='End Devices')
     appareils(P, A_POS, ['PC0', 'PC1', 'Switch0'])
     cable(P, A_POS, 'PC0', 'Switch0'); cable(P, A_POS, 'PC1', 'Switch0')
-    if not c.apres(1): deplace(P, c, 0, 0.0, 0.8, (640, 300), (1070, H - 29))
+    if not c.apres(1): deplace(P, c, 0, 0.0, 0.8, (640, 300), REALTIME_XY)
     if c.apres(1) and not c.apres(3):
         a = c.p(1, 0, 0.5)
         l = ['C:\\>' + tape('arp -a', c.lin(1, 0.2, 1.0))]
@@ -484,7 +551,7 @@ def s_routeur(P, c):
     if c.apres(3, 0.3): cable(P, B_POS, 'Router0', 'Switch1', rouge, 'vert')
     if c.apres(3, 0.75): cable(P, B_POS, 'Server0', 'Switch1', 'vert', 'vert')
     if c.apres(2) and not c.apres(4):
-        txt = ('Switch0 Fa0/3  →  Router0 Gig0/0' if not c.apres(3) else 'Router0 Gig0/1 → Switch1 Fa0/1 · Server0 Fa0 → Switch1 Fa0/2')
+        txt = ('1er switch Fa0/3  →  routeur Gig0/0' if not c.apres(3) else 'Routeur Gig0/1 → 2e switch Fa0/1 · serveur Fa0 → 2e switch Fa0/2')
         bulle(P, txt, c.p(2, 0, 0.5), 'encre', y=470)
     if c.apres(4):
         a = c.p(4, 0, 0.5)

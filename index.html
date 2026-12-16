@@ -397,17 +397,17 @@ ip addr               <span class="c"># Linux</span></div>
 
 <figure class="video">
 <video controls preload="metadata" playsinline src="videos/01-bases-couches-tp-packet-tracer.mp4"><track kind="subtitles" srclang="fr" label="Français" src="videos/01-bases-couches-tp-packet-tracer.vtt" default></video>
-<figcaption><span class="tag">Vidéo</span> Le TP dans Packet Tracer, clic par clic : appareils, câbles, adresses, mode Simulation, routeur <span class="dur">7 min 39</span></figcaption>
-<p class="hint">L'écran de la vidéo est redessiné : il ressemble à Packet Tracer sans en être une capture, et un libellé peut changer selon ta version. La narration est une voix de synthèse. Mets la vidéo en pause à chaque geste et fais-le en même temps dans ton Packet Tracer.</p>
+<figcaption><span class="tag">Vidéo</span> Le TP dans Packet Tracer, clic par clic : appareils, câbles, adresses, mode Simulation, routeur <span class="dur">7 min 50</span></figcaption>
+<p class="hint">L'écran de la vidéo est redessiné d'après une version récente de Packet Tracer (8.x) : il lui ressemble sans en être une capture, et un libellé peut changer selon ta version. La narration est une voix de synthèse. Mets la vidéo en pause à chaque geste et fais-le en même temps dans ton Packet Tracer.</p>
 </figure>
 
 <details class="pas-a-pas"><summary>Première fois dans Packet Tracer ? Le pas à pas, clic par clic</summary>
 <div class="copie"><p class="lab">Avant de commencer</p>
-<p>L'écran a trois zones. Au centre, l'<strong>espace de travail</strong>, où l'on pose les appareils. En bas à gauche, la <strong>boîte des appareils</strong> : la rangée du haut donne les familles, celle du dessous les sous-familles, et la case de droite les modèles. En bas à droite, les onglets <strong>Realtime</strong> (temps réel) et <strong>Simulation</strong>. Les libellés ci-dessous sont ceux de Packet Tracer en anglais ; selon la version, quelques-uns changent un peu, c'est signalé.</p>
+<p>L'écran a trois zones. Au centre, l'<strong>espace de travail</strong>, où l'on pose les appareils. En bas à gauche, la <strong>boîte des appareils</strong> : la rangée du haut donne les familles, celle du dessous les sous-familles, et la case de droite les modèles. En bas à droite, dans la barre bleue, les boutons <strong>Realtime</strong> (temps réel) et <strong>Simulation</strong>. Les libellés ci-dessous sont ceux de Packet Tracer en anglais ; selon la version, quelques-uns changent un peu, c'est signalé.</p>
 
 <p class="lab">Partie A · Poser et brancher</p>
 <ol>
-<li><strong>Le switch.</strong> Clique sur <strong>Network Devices</strong>, puis <strong>Switches</strong>. Dans la case des modèles, prends le <strong>2960</strong> et pose-le au centre. Il s'appelle <code>Switch0</code>.</li>
+<li><strong>Le switch.</strong> Clique sur <strong>Network Devices</strong>, puis <strong>Switches</strong>. Dans la case des modèles, prends le <strong>2960</strong> et pose-le au centre. Il s'appelle <code>Switch0</code>, ou <code>Switch1</code> si tu as déjà posé un switch : les numéros dépendent de l'ordre de pose. Ce pas-à-pas parle donc du « premier » et du « deuxième » switch.</li>
 <li><strong>Les PC.</strong> Clique sur <strong>End Devices</strong>, puis encore <strong>End Devices</strong> dans la rangée du dessous. Prends le <strong>PC</strong> et pose-le à gauche du switch, deux fois : <code>PC0</code> et <code>PC1</code>.</li>
 <li><strong>Le câble.</strong> Clique sur <strong>Connections</strong> (l'éclair), puis sur <strong>Copper Straight-Through</strong> (le trait noir plein, le câble droit).</li>
 <li>Clique sur <code>PC0</code> et choisis <strong>FastEthernet0</strong> dans la petite liste. Clique ensuite sur le switch et choisis <strong>FastEthernet0/1</strong>.</li>
@@ -425,19 +425,19 @@ ip addr               <span class="c"># Linux</span></div>
 
 <p class="lab">Partie A · Voir la question ARP</p>
 <ol>
-<li>Passe en <strong>Simulation</strong> (onglet en bas à droite). Le panneau de simulation s'ouvre.</li>
-<li>Clique sur <strong>Edit Filters</strong>, puis sur <strong>All/None</strong> (<strong>Show All/None</strong> selon la version) pour tout décocher. Dans l'onglet <strong>IPv4</strong>, coche seulement <strong>ARP</strong> et <strong>ICMP</strong>.</li>
+<li>Passe en <strong>Simulation</strong> (bouton en bas à droite). Le <strong>Simulation Panel</strong> s'ouvre à droite.</li>
+<li>Sous <strong>Event List Filters - Visible Events</strong>, clique sur <strong>Show All/None</strong> : la liste des protocoles visibles se vide (si elle est encore pleine, clique une seconde fois). Clique ensuite sur <strong>Edit Filters</strong> et, dans l'onglet <strong>IPv4</strong>, coche seulement <strong>ARP</strong> et <strong>ICMP</strong>. Sous les filtres, tu dois lire <code>ARP, ICMP</code>. Sans ce tri, tout s'affiche : ça marche aussi, mais la liste est plus longue.</li>
 <li>Clique sur <code>PC0</code>, onglet <strong>Desktop</strong>, puis <strong>Command Prompt</strong>. Tape <code>ping 192.168.1.20</code> et Entrée. Rien ne part : en Simulation, c'est toi qui avances le temps.</li>
-<li>Clique sur <strong>Capture/Forward</strong>, une fois par étape. Une enveloppe part de <code>PC0</code> : c'est la question ARP. Le switch la copie vers <code>PC1</code>.</li>
-<li>Clique sur l'enveloppe (ou sur sa ligne dans l'<strong>Event List</strong>) : la fenêtre <strong>PDU Information</strong> s'ouvre. Dans l'onglet <strong>Inbound PDU Details</strong>, partie Ethernet, la destination est <code>FFFF.FFFF.FFFF</code> : la diffusion.</li>
+<li>Dans <strong>Play Controls</strong>, clique sur le <strong>troisième bouton</strong>, la flèche contre une barre : il avance d'un pas à chaque clic (dans les anciennes versions, il porte le nom <strong>Capture/Forward</strong>). Le bouton du milieu, lecture/pause, fait tout défiler seul. Une enveloppe part de <code>PC0</code> : c'est la question ARP. Le switch la copie vers <code>PC1</code>.</li>
+<li>Clique sur l'enveloppe (ou sur sa ligne dans l'<strong>Event List</strong>) : la fenêtre <strong>PDU Information</strong> s'ouvre. Dès l'onglet <strong>OSI Model</strong>, la ligne <strong>Layer 2: Ethernet II Header</strong> montre la destination <code>FFFF.FFFF.FFFF</code> (et <em>Destination: Broadcast</em> en haut) : la diffusion. L'onglet <strong>Inbound PDU Details</strong> en donne le détail.</li>
 <li>Continue : <code>PC1</code> répond directement à <code>PC0</code>, puis les enveloppes ICMP du ping font l'aller et le retour.</li>
 <li>Repasse en <strong>Realtime</strong>. Dans le <strong>Command Prompt</strong> de <code>PC0</code>, tape <code>arp -a</code> : tu dois voir <code>192.168.1.20</code> et une adresse MAC. Compare-la avec celle de <code>PC1</code> (onglet <strong>Config</strong>, interface <strong>FastEthernet0</strong>, champ <strong>MAC Address</strong>).</li>
 </ol>
 
 <p class="lab">Partie B · Le routeur et le serveur</p>
 <ol>
-<li><strong>Network Devices</strong> › <strong>Routers</strong> : pose un <strong>2911</strong> à droite du switch. Pose un second switch <strong>2960</strong> (<code>Switch1</code>), puis un <strong>Server</strong> (dans <strong>End Devices</strong>).</li>
-<li>Câbles droits : <code>Switch0</code> <strong>FastEthernet0/3</strong> → routeur <strong>GigabitEthernet0/0</strong> ; routeur <strong>GigabitEthernet0/1</strong> → <code>Switch1</code> <strong>FastEthernet0/1</strong> ; serveur <strong>FastEthernet0</strong> → <code>Switch1</code> <strong>FastEthernet0/2</strong>. Les voyants côté routeur restent rouges : ses interfaces sont éteintes.</li>
+<li><strong>Network Devices</strong> › <strong>Routers</strong> : pose un <strong>2911</strong> à droite du switch. Pose un deuxième switch <strong>2960</strong> à droite du routeur, puis un <strong>Server</strong> (dans <strong>End Devices</strong>).</li>
+<li>Câbles droits : premier switch <strong>FastEthernet0/3</strong> → routeur <strong>GigabitEthernet0/0</strong> ; routeur <strong>GigabitEthernet0/1</strong> → deuxième switch <strong>FastEthernet0/1</strong> ; serveur <strong>FastEthernet0</strong> → deuxième switch <strong>FastEthernet0/2</strong>. Les voyants côté routeur restent rouges : ses interfaces sont éteintes.</li>
 <li>Clique sur le routeur, onglet <strong>CLI</strong>. S'il demande <em>Would you like to enter the initial configuration dialog?</em>, tape <code>no</code> et Entrée, puis encore Entrée. Tape ensuite :
 <div class="term">enable
 configure terminal
@@ -459,7 +459,7 @@ show ip interface brief   <span class="c"># les deux interfaces : up / up</span>
 <li><strong>Voyant rouge côté routeur</strong> : il manque <code>no shutdown</code> sur cette interface.</li>
 <li><strong>Le ping vers PC1 marche, pas vers le serveur</strong> : passerelle oubliée ou fausse sur <code>PC0</code> ou sur le serveur.</li>
 <li><strong>Aucune réponse même vers PC1</strong> : une adresse ou un masque mal tapé ; relis <strong>IP Configuration</strong> sur les deux PC.</li>
-<li><strong>Rien ne bouge en Simulation</strong> : clique sur <strong>Capture/Forward</strong> ; vérifie aussi que les filtres ARP et ICMP sont cochés.</li>
+<li><strong>Rien ne bouge en Simulation</strong> : clique sur le troisième bouton des <strong>Play Controls</strong> ; vérifie aussi que les filtres ARP et ICMP sont cochés.</li>
 <li><strong>Mauvais port ou câble</strong> : supprime le câble avec l'outil <strong>Delete</strong> de la barre d'outils, puis recommence.</li>
 </ul>
 </div></details>
