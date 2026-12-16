@@ -1,0 +1,233 @@
+WEBVTT
+
+1
+00:00:00.500 --> 00:00:03.910
+Bienvenue dans la troisième étape des bases : les VLAN.
+
+2
+00:00:04.360 --> 00:00:08.846
+À l'étape précédente, on a vu qu'un switch forme un seul domaine de diffusion :
+
+3
+00:00:08.846 --> 00:00:12.310
+une diffusion entrée par un port ressort par tous les autres.
+
+4
+00:00:12.760 --> 00:00:16.399
+Aujourd'hui, on découpe ce switch en plusieurs réseaux séparés,
+
+5
+00:00:16.399 --> 00:00:18.190
+sans acheter un switch de plus.
+
+6
+00:00:20.340 --> 00:00:22.409
+Prends le réseau d'un établissement :
+
+7
+00:00:22.409 --> 00:00:26.940
+la comptabilité, les étudiants, les invités, tous branchés sur les mêmes switchs.
+
+8
+00:00:27.390 --> 00:00:29.687
+Chaque diffusion arrive chez tout le monde,
+
+9
+00:00:29.687 --> 00:00:33.000
+et chaque machine peut parler directement à toutes les autres.
+
+10
+00:00:33.450 --> 00:00:37.270
+Le poste d'un invité est à un saut du serveur de la comptabilité.
+
+11
+00:00:37.720 --> 00:00:40.740
+On voudrait des réseaux séparés, sans tirer de nouveaux câbles.
+
+12
+00:00:42.890 --> 00:00:45.302
+Un VLAN, ou réseau local virtuel,
+
+13
+00:00:45.302 --> 00:00:49.790
+c'est un groupe de ports qui forme son propre domaine de diffusion.
+
+14
+00:00:50.240 --> 00:00:54.900
+Le switch se comporte comme plusieurs switchs indépendants, un par VLAN.
+
+15
+00:00:55.350 --> 00:01:02.160
+Chaque VLAN porte un numéro, entre 1 et 4094, et on lui associe un réseau IP :
+
+16
+00:01:02.160 --> 00:01:15.110
+VLAN 10 pour 192.168.10.0/24, VLAN 20 pour 192.168.20.0/24.
+
+17
+00:01:15.560 --> 00:01:19.840
+Une diffusion du VLAN 10 ne sort que sur les ports du VLAN 10.
+
+18
+00:01:21.990 --> 00:01:25.550
+Le port qui relie un PC au switch est un port d'accès.
+
+19
+00:01:26.000 --> 00:01:30.373
+Il appartient à un seul VLAN, et les trames y passent sans rien de plus :
+
+20
+00:01:30.373 --> 00:01:33.250
+le PC ne sait même pas qu'il est dans un VLAN.
+
+21
+00:01:33.700 --> 00:01:36.880
+C'est le switch qui sait que ce port est dans le VLAN 10.
+
+22
+00:01:39.030 --> 00:01:44.120
+Maintenant, deux switchs, avec des machines du VLAN 10 et du VLAN 20 sur chacun.
+
+23
+00:01:44.570 --> 00:01:49.400
+Entre les deux, un seul câble doit transporter les deux VLAN : c'est un trunk.
+
+24
+00:01:49.850 --> 00:01:56.670
+Sur le trunk, le switch ajoute dans chaque trame une étiquette de quatre octets, la norme 802.1Q.
+
+25
+00:01:57.120 --> 00:01:59.772
+Elle contient le numéro du VLAN, sur douze bits :
+
+26
+00:01:59.772 --> 00:02:03.800
+c'est ce qui permet d'aller jusqu'à 4094 VLAN.
+
+27
+00:02:04.250 --> 00:02:06.880
+Le switch d'en face lit l'étiquette, la retire,
+
+28
+00:02:06.880 --> 00:02:10.070
+et envoie la trame seulement sur les ports de ce VLAN.
+
+29
+00:02:12.220 --> 00:02:14.676
+Deux VLAN, ce sont deux réseaux IP.
+
+30
+00:02:14.676 --> 00:02:18.140
+Pour passer de l'un à l'autre, il faut donc un routeur.
+
+31
+00:02:18.590 --> 00:02:22.213
+La solution la plus simple s'appelle le routeur sur un bâton :
+
+32
+00:02:22.213 --> 00:02:25.310
+un seul câble en trunk entre le switch et le routeur.
+
+33
+00:02:25.760 --> 00:02:29.126
+Sur le routeur, on crée une sous-interface par VLAN,
+
+34
+00:02:29.126 --> 00:02:32.430
+chacune avec l'adresse de la passerelle de son réseau.
+
+35
+00:02:32.880 --> 00:02:39.180
+La trame arrive étiquetée VLAN 10, le routeur la fait ressortir étiquetée VLAN 20.
+
+36
+00:02:39.630 --> 00:02:44.010
+Et c'est là qu'on placera plus tard les règles qui disent qui a le droit de parler à qui.
+
+37
+00:02:46.160 --> 00:02:47.881
+Une exception à connaître :
+
+38
+00:02:47.881 --> 00:02:53.300
+sur un trunk, les trames d'un VLAN passent sans étiquette. C'est le VLAN natif.
+
+39
+00:02:53.750 --> 00:02:58.350
+Par défaut, c'est le VLAN 1, qui est aussi le VLAN de tous les ports au départ.
+
+40
+00:02:58.800 --> 00:03:02.026
+Les deux bouts du trunk doivent avoir le même VLAN natif,
+
+41
+00:03:02.026 --> 00:03:04.500
+sinon des trames changent de VLAN en route.
+
+42
+00:03:06.650 --> 00:03:10.834
+Les VLAN séparent, mais un attaquant cherche à sauter de l'un à l'autre :
+
+43
+00:03:10.834 --> 00:03:12.210
+c'est le saut de VLAN.
+
+44
+00:03:12.660 --> 00:03:18.840
+Première méthode : se faire passer pour un switch, et négocier un trunk avec le protocole DTP de Cisco.
+
+45
+00:03:19.290 --> 00:03:24.886
+Deuxième méthode : le double étiquetage, qui profite du VLAN natif pour glisser une trame dans un
+
+46
+00:03:24.886 --> 00:03:25.670
+autre VLAN.
+
+47
+00:03:26.120 --> 00:03:30.482
+Les parades : mettre les ports des machines en accès, couper la négociation,
+
+48
+00:03:30.482 --> 00:03:34.730
+choisir un VLAN natif qui ne sert à rien, et éteindre les ports libres.
+
+49
+00:03:36.880 --> 00:03:39.960
+Et voici pourquoi les VLAN comptent pour la suite du parcours.
+
+50
+00:03:40.410 --> 00:03:46.160
+Avec le 802.1X, c'est le serveur RADIUS qui décide dans quel VLAN placer le port,
+
+51
+00:03:46.160 --> 00:03:48.840
+selon la personne ou la machine qui se connecte.
+
+52
+00:03:49.290 --> 00:03:53.970
+Un employé va dans son VLAN, une machine inconnue dans un VLAN de quarantaine.
+
+53
+00:03:56.120 --> 00:04:00.240
+Un VLAN, c'est un domaine de diffusion, et donc un réseau IP.
+
+54
+00:04:00.690 --> 00:04:03.452
+Un port d'accès appartient à un VLAN ;
+
+55
+00:04:03.452 --> 00:04:08.640
+un trunk en transporte plusieurs, avec l'étiquette 802.1Q.
+
+56
+00:04:09.090 --> 00:04:12.190
+Pour aller d'un VLAN à l'autre, il faut un routeur.
+
+57
+00:04:12.640 --> 00:04:15.190
+Maintenant, avance pas à pas dans la séquence,
+
+58
+00:04:15.190 --> 00:04:17.630
+puis passe à la pratique dans Packet Tracer.

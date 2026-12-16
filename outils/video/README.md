@@ -28,5 +28,11 @@ ce n'est pas une capture, et un libellé peut varier selon la version.
 
     VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/tp1_packet_tracer.py videos/01-bases-couches-tp-packet-tracer.mp4
 
+L'étape 3 (les VLAN) : `b3_vlan.py` (texte `b3_texte.py`) et `tp3_packet_tracer.py` (texte `tp3_texte.py`, mêmes
+outils d'écran que le TP de l'étape 1).
+
+    VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/b3_vlan.py videos/03-bases-vlan.mp4
+    VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/tp3_packet_tracer.py videos/03-bases-vlan-tp-packet-tracer.mp4
+
 Les modèles `kokoro-v1.0.onnx` et `voices-v1.0.bin` ne sont pas dans le dépôt. La narration est une voix de synthèse.
 Polices : Source Sans 3 (SIL Open Font License 1.1), converties depuis `assets/fonts`.

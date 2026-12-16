@@ -42,8 +42,9 @@ de révision, et le modèle de réponse attendu sur la copie.
 |---|---|---|
 | B1 | Couches 2 et 3 : trame, paquet, MAC, IP | écrite · vidéo · TP Packet Tracer en vidéo |
 | B2 | Le switch et ses ports | écrite · vidéo |
+| B3 | Les VLAN | écrite · vidéo · TP Packet Tracer en vidéo |
 
-Les étapes suivantes (les VLAN, le DHCP, l'authentification, les certificats, puis une mini-évaluation)
+Les étapes suivantes (le DHCP, l'authentification, les certificats, puis une mini-évaluation)
 viendront une à une.
 
 ## Utilisation hors ligne
