@@ -13,7 +13,13 @@ Contrôle de la mise en page sans faire la vidéo (deux images par scène) :
 
 Une vidéo peut aussi prendre une voix enregistrée à part, un fichier par scène : c'est le cas de l'étape 2
 (`b2_switch.py`, texte dans `b2_texte.py`). Le moteur ramène le volume à -16 LUFS, repère les pauses et coupe chaque
-enregistrement en ses phrases, pour caler animations et sous-titres. Les enregistrements ne sont pas dans le dépôt.
+enregistrement en ses phrases, pour caler animations et sous-titres. Quand un fichier `NN.mots.json` accompagne la piste (texte, un paragraphe par phrase, et repères
+`mots[{text, start, end}]` donnés par la synthèse), le moteur coupe la piste sur ces repères plutôt que sur les pauses.
+Les enregistrements ne sont pas dans le dépôt.
+
+L'étape 1 se refait de même avec `VOIX_DIR=… python3 outils/video/b1_couches.py videos/01-bases-couches-2-3.mp4` ;
+`dire.py` donne le texte à faire lire (adresses, masque, types et sigles en toutes lettres), les sous-titres gardent
+l'écriture normale.
 
     VOIX_DIR=/chemin/vers/voix VOIX_REQUISE=1 python3 outils/video/b2_switch.py videos/02-bases-switch-ports.mp4
 

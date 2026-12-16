@@ -369,6 +369,15 @@ SCENES = [
         "À toi maintenant : ouvre Packet Tracer, passe en mode simulation, et regarde tout cela se produire sous tes yeux."]),
 ]
 
+# Voix enregistrée à part (VOIX_DIR/01.mp3 … 11.mp3) : chaque piste lit le texte de dire.py, le même que celui des
+# sous-titres avec les adresses et les sigles en toutes lettres. Sans VOIX_DIR, la voix de synthèse Kokoro lit les scènes.
+if os.environ.get('VOIX_DIR'):
+    import glob
+    from dire import REMPLACEMENTS as PRONONCE
+    for k, sc in enumerate(SCENES, 1):
+        f = sorted(x for x in glob.glob(os.path.join(os.environ['VOIX_DIR'], '%02d.*' % k)) if not x.endswith('.json'))
+        sc['audio'] = f[0] if f else os.path.join(os.environ['VOIX_DIR'], '%02d.mp3' % k)
+
 if __name__ == '__main__':
     sortie = sys.argv[1]
     apercu = sys.argv[2] if len(sys.argv) > 2 else None
