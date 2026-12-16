@@ -688,6 +688,298 @@ interface FastEthernet0/1
 </dl></div>
 </div></section>
 
+<section class="lesson" id="bases-vlan" data-min="45" data-bloc="general" data-part="Les bases" data-title="Les VLAN" hidden>
+<header class="lhead"><p class="eyebrow"></p><h2>Les VLAN</h2></header>
+<div class="lbody">
+<p class="objectif">Savoir découper un switch en plusieurs réseaux séparés, expliquer comment une trame garde son VLAN d'un switch à l'autre, et faire communiquer deux VLAN avec un routeur.</p>
+
+<p>Pensez à un immeuble de bureaux où toutes les entreprises partagent un seul grand plateau ouvert : chacun entend les conversations des autres, et n'importe qui peut entrer dans n'importe quel bureau. Plutôt que de construire un immeuble par entreprise, on monte des cloisons.</p>
+<p>Les <strong>VLAN</strong> sont ces cloisons. Sur les mêmes switchs et les mêmes câbles, ils créent des réseaux séparés : la comptabilité d'un côté, les étudiants de l'autre, les invités ailleurs. C'est la base de toute la segmentation que vous verrez dans le parcours, jusqu'au NAC.</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline src="videos/03-bases-vlan.mp4"><track kind="subtitles" srclang="fr" label="Français" src="videos/03-bases-vlan.vtt" default></video>
+<figcaption><span class="tag">Vidéo</span> Les VLAN : ports d'accès, trunk 802.1Q, routage entre VLAN et sécurité, en animation <span class="dur">4 min 20</span></figcaption>
+<p class="hint">Regarde-la avant de lire la suite, puis reviens-y après la pratique. Sous-titres en français ; la narration est une voix de synthèse. Sur téléphone, passe en plein écran.</p>
+</figure>
+
+<h3>Un VLAN, c'est un domaine de diffusion</h3>
+<p>À l'étape précédente, un switch formait un seul domaine de diffusion : une trame envoyée à <code>FF:FF:FF:FF:FF:FF</code> ressortait sur tous les ports. Un <strong>VLAN</strong> (<em>Virtual LAN</em>, réseau local virtuel) est un groupe de ports qui forme son propre domaine de diffusion. Le switch se comporte comme plusieurs switchs indépendants, un par VLAN.</p>
+<div class="retenir"><p class="lab">À connaître par cœur</p>
+<p><strong>Un VLAN = un domaine de diffusion = un réseau IP.</strong> On associe à chaque VLAN son propre réseau : VLAN 10 pour <code>192.168.10.0/24</code>, VLAN 20 pour <code>192.168.20.0/24</code>.</p>
+<ul>
+<li>Un VLAN porte un numéro de 1 à 4094. Le VLAN 1 existe par défaut : tous les ports y sont au départ.</li>
+<li>Une diffusion du VLAN 10 ne sort <strong>que</strong> sur les ports du VLAN 10.</li>
+<li>Deux machines de VLAN différents ne se parlent <strong>pas</strong> directement : il faut un routeur.</li>
+</ul></div>
+
+<h3>Port d'accès et port trunk</h3>
+<div class="table-wrap"><table>
+<tr><th style="width:150px"></th><th>Port d'accès</th><th>Port trunk</th></tr>
+<tr><td><strong>Branché à</strong></td><td>Une machine : PC, imprimante, serveur</td><td>Un autre switch, un routeur, un hyperviseur</td></tr>
+<tr><td><strong>VLAN</strong></td><td>Un seul</td><td>Plusieurs</td></tr>
+<tr><td><strong>Les trames</strong></td><td>Sans étiquette : la machine ne sait pas qu'elle est dans un VLAN</td><td>Étiquetées <strong>802.1Q</strong>, sauf celles du VLAN natif</td></tr>
+<tr><td><strong>Commandes Cisco</strong></td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td><code>switchport mode trunk</code><br><code>switchport trunk allowed vlan 10,20</code></td></tr>
+</table></div>
+
+<h3>L'étiquette 802.1Q</h3>
+<p>Quand une trame doit traverser un trunk, le switch insère dans l'en-tête Ethernet, juste après l'adresse MAC source, une étiquette de <strong>4 octets</strong> :</p>
+<div class="table-wrap"><table>
+<tr><th style="width:170px">Champ</th><th style="width:90px">Taille</th><th>Rôle</th></tr>
+<tr><td><strong>TPID</strong></td><td>16 bits</td><td>Vaut <code>0x8100</code> : « ceci est une trame étiquetée 802.1Q »</td></tr>
+<tr><td><strong>PCP</strong></td><td>3 bits</td><td>La priorité (qualité de service, par exemple pour la voix)</td></tr>
+<tr><td><strong>DEI</strong></td><td>1 bit</td><td>La trame peut être jetée en premier en cas d'encombrement</td></tr>
+<tr><td><strong>VID</strong></td><td>12 bits</td><td>Le numéro de VLAN : 2<sup>12</sup> = 4096 valeurs, dont 0 et 4095 réservées, d'où 1 à 4094</td></tr>
+</table></div>
+<p>Le switch d'arrivée lit le VID, retire l'étiquette et n'envoie la trame que sur les ports de ce VLAN.</p>
+
+<p>Avancez pas à pas : deux switchs reliés par un trunk, deux VLAN, puis un routeur.</p>
+<div class="seq" data-seq="vlan"></div>
+
+<div class="term"><span class="c"># Créer les VLAN et placer les ports (switch Cisco)</span>
+vlan 10
+ name COMPTA
+vlan 20
+ name ETUDIANTS
+interface range FastEthernet0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+interface GigabitEthernet0/1
+ switchport mode trunk
+<span class="c"># Vérifier</span>
+show vlan brief            <span class="c"># chaque VLAN et ses ports d'accès</span>
+show interfaces trunk      <span class="c"># les trunks et les VLAN qu'ils transportent</span></div>
+
+<h3>D'un VLAN à l'autre : le routeur sur un bâton</h3>
+<p>Deux VLAN sont deux réseaux IP : pour passer de l'un à l'autre, il faut une passerelle, donc un routeur. La façon la plus simple s'appelle le <strong>routeur sur un bâton</strong> (<em>router on a stick</em>) : un seul câble en trunk entre le switch et le routeur, et sur le routeur une <strong>sous-interface</strong> par VLAN.</p>
+<div class="term"><span class="c"># Sur le routeur</span>
+interface GigabitEthernet0/0
+ no shutdown                          <span class="c"># les sous-interfaces en dépendent</span>
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10               <span class="c"># cette sous-interface traite le VLAN 10</span>
+ ip address 192.168.10.1 255.255.255.0
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0</div>
+<p>Chaque PC prend comme passerelle l'adresse de la sous-interface de son VLAN. En entreprise, on utilise souvent un <strong>switch de couche 3</strong>, qui route lui-même entre ses VLAN (interfaces <code>interface vlan 10</code>), mais le principe est le même. Et c'est à cet endroit, entre les VLAN, que l'on placera les règles qui disent qui a le droit de parler à qui.</p>
+
+<h3>Le VLAN natif</h3>
+<p>Sur un trunk, les trames d'un VLAN passent <strong>sans étiquette</strong> : c'est le <strong>VLAN natif</strong>, le VLAN 1 par défaut. Les deux bouts d'un trunk doivent avoir le même VLAN natif ; sinon, une trame sans étiquette change de VLAN en traversant le lien (Cisco signale un <em>native VLAN mismatch</em>).</p>
+
+<div class="prof"><p class="lab">Pour retenir</p>
+<p>Si tu ne retiens qu'une chose : <em>un VLAN, c'est un réseau</em>. Deux PC dans deux VLAN différents, c'est comme deux PC dans deux bâtiments : il faut un routeur et une passerelle pour qu'ils se parlent.</p>
+<p>Le PC ne voit jamais l'étiquette 802.1Q. Elle n'existe que sur les trunks, entre équipements réseau.</p></div>
+
+<div class="confusion"><p class="lab">Ne pas confondre</p>
+<div class="cpair">
+<div><h4>Port d'accès</h4><p>Un VLAN, une machine, des trames sans étiquette.</p></div>
+<div><h4>Port trunk</h4><p>Plusieurs VLAN, entre équipements, des trames étiquetées 802.1Q.</p></div>
+</div>
+<p class="cline">L'accès sert une machine, le trunk transporte des VLAN.</p></div>
+
+<div class="confusion"><p class="lab">Et celle-ci</p>
+<div class="cpair">
+<div><h4>VLAN par défaut</h4><p>Le VLAN 1 : celui où sont tous les ports d'un switch neuf.</p></div>
+<div><h4>VLAN natif</h4><p>Celui dont les trames traversent un trunk sans étiquette. Le VLAN 1 aussi par défaut, d'où la confusion, mais on peut le changer.</p></div>
+</div>
+<p class="cline">Le même numéro au départ, deux rôles différents.</p></div>
+
+<div class="warn"><p><b>Le lien avec la sécurité : le saut de VLAN.</b> Un attaquant branché sur un port d'accès cherche à atteindre un autre VLAN sans passer par le routeur. Deux méthodes connues :</p>
+<ul>
+<li><strong>L'usurpation de switch</strong> : sa machine se fait passer pour un switch et négocie un trunk avec le protocole <strong>DTP</strong> de Cisco. Elle reçoit alors tous les VLAN.</li>
+<li><strong>Le double étiquetage</strong> : si son port d'accès est dans le VLAN natif du trunk, il envoie une trame avec deux étiquettes, la première égale à ce VLAN natif. Le premier switch retire celle-ci (VLAN natif, donc sans étiquette sur le trunk) ; le second lit la deuxième et livre la trame dans le VLAN visé. L'attaque ne marche que dans un sens, sans réponse possible.</li>
+</ul>
+<p>Les parades : forcer les ports des machines en <code>switchport mode access</code>, couper la négociation (<code>switchport nonegotiate</code>), choisir pour les trunks un VLAN natif qui ne sert à rien, et mettre les ports libres dans un VLAN inutilisé, éteints.</p></div>
+
+<div class="term"><span class="c"># Durcir un trunk et les ports libres</span>
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport nonegotiate                 <span class="c"># pas de DTP</span>
+ switchport trunk native vlan 999       <span class="c"># VLAN natif inutilisé</span>
+ switchport trunk allowed vlan 10,20    <span class="c"># seulement les VLAN utiles</span>
+interface range FastEthernet0/5 - 24
+ switchport mode access
+ switchport access vlan 998             <span class="c"># VLAN « parking »</span>
+ shutdown</div>
+
+<h3>Les vidéos et lectures</h3>
+<ul>
+<li>Vos cours du semestre 1 sur la commutation et les VLAN.</li>
+<li>Le cours gratuit d'OpenClassrooms <a href="https://openclassrooms.edu/en/courses/6944606-concevez-votre-reseau-tcp-ip">Concevez votre réseau TCP/IP</a>.</li>
+</ul>
+
+<h3>Vérifie que tu as compris</h3>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 1</p>
+<p class="qcm-q">Qu'est-ce qu'un VLAN, pour le switch ?</p>
+<button class="opt">Un câble virtuel entre deux PC</button><button class="opt">Un groupe de ports qui forme son propre domaine de diffusion</button><button class="opt">Un mot de passe sur un port</button><button class="opt">Une adresse IP du switch</button>
+<div class="qcm-exp">Un VLAN découpe le switch : une diffusion d'un VLAN ne sort que sur les ports de ce VLAN. Chaque VLAN est un réseau à part.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 2</p>
+<p class="qcm-q">PC1 (VLAN 10) envoie une diffusion. Qui la reçoit ?</p>
+<button class="opt">Tous les PC du switch</button><button class="opt">Personne</button><button class="opt">Seulement le routeur</button><button class="opt">Les machines des ports du VLAN 10, y compris derrière un trunk</button>
+<div class="qcm-exp">La diffusion reste dans son VLAN. Elle traverse les trunks avec l'étiquette du VLAN 10 et ressort sur les ports du VLAN 10 de l'autre switch.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 3</p>
+<p class="qcm-q">Que contient l'étiquette 802.1Q qui permet de savoir à quel VLAN appartient la trame ?</p>
+<button class="opt">Le VID, sur 12 bits</button><button class="opt">L'adresse IP de destination</button><button class="opt">La MAC du switch</button><button class="opt">Le numéro du port</button>
+<div class="qcm-exp">Le VID (VLAN Identifier) occupe 12 bits : 4096 valeurs, dont 0 et 4095 sont réservées. D'où les VLAN de 1 à 4094.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 4</p>
+<p class="qcm-q">Sur quel type de port les trames portent-elles une étiquette 802.1Q ?</p>
+<button class="opt">Sur un port d'accès</button><button class="opt">Sur tous les ports</button><button class="opt">Sur un trunk, sauf pour le VLAN natif</button><button class="opt">Sur aucun port, l'étiquette est dans l'IP</button>
+<div class="qcm-exp">L'étiquette n'existe que sur les trunks. Les trames du VLAN natif y passent sans étiquette ; sur un port d'accès, jamais d'étiquette.</div></div>
+
+<div class="qcm" data-answer="1"><p class="qcm-n">Question 5</p>
+<p class="qcm-q">PC1 (VLAN 10, 192.168.10.10) ne joint pas PC3 (VLAN 20, 192.168.20.10). Que manque-t-il ?</p>
+<button class="opt">Un deuxième switch</button><button class="opt">Un routeur, et la passerelle sur chaque PC</button><button class="opt">Un câble croisé</button><button class="opt">Rien, c'est impossible</button>
+<div class="qcm-exp">Deux VLAN, deux réseaux IP : il faut une passerelle. Un routeur sur un bâton, avec une sous-interface par VLAN, et chaque PC qui la prend comme passerelle.</div></div>
+
+<div class="qcm" data-answer="3"><p class="qcm-n">Question 6</p>
+<p class="qcm-q">Quelle commande, sur une sous-interface du routeur, dit qu'elle traite le VLAN 20 ?</p>
+<button class="opt"><code>switchport access vlan 20</code></button><button class="opt"><code>vlan 20</code></button><button class="opt"><code>ip address 20</code></button><button class="opt"><code>encapsulation dot1Q 20</code></button>
+<div class="qcm-exp"><code>switchport</code> est une commande de switch. Sur le routeur, la sous-interface reçoit <code>encapsulation dot1Q 20</code>, puis l'adresse de la passerelle du VLAN 20.</div></div>
+
+<div class="qcm" data-answer="0"><p class="qcm-n">Question 7</p>
+<p class="qcm-q">Qu'est-ce que le VLAN natif ?</p>
+<button class="opt">Le VLAN dont les trames passent sans étiquette sur un trunk</button><button class="opt">Le VLAN du routeur</button><button class="opt">Le VLAN réservé aux administrateurs</button><button class="opt">Le VLAN 4094</button>
+<div class="qcm-exp">C'est le VLAN 1 par défaut. Il doit être le même aux deux bouts du trunk ; pour la sécurité, on le change pour un VLAN qui ne sert à rien.</div></div>
+
+<div class="qcm" data-answer="2"><p class="qcm-n">Question 8</p>
+<p class="qcm-q">Quelle parade empêche une machine de négocier un trunk avec le switch ?</p>
+<button class="opt">Changer l'adresse IP du PC</button><button class="opt">Mettre le port en VLAN 1</button><button class="opt">Forcer le port en accès et couper DTP (<code>switchport nonegotiate</code>)</button><button class="opt">Activer le VLAN natif</button>
+<div class="qcm-exp">L'usurpation de switch passe par DTP. Un port forcé en <code>switchport mode access</code>, sans négociation, ne deviendra jamais un trunk.</div></div>
+
+<h3>La pratique dans Packet Tracer</h3>
+<p>Prévoyez 45 minutes.</p>
+
+<figure class="video">
+<video controls preload="metadata" playsinline src="videos/03-bases-vlan-tp-packet-tracer.mp4"><track kind="subtitles" srclang="fr" label="Français" src="videos/03-bases-vlan-tp-packet-tracer.vtt" default></video>
+<figcaption><span class="tag">Vidéo</span> Le TP dans Packet Tracer, clic par clic : VLAN, ports, routeur sur un bâton, étiquette 802.1Q <span class="dur">4 min 58</span></figcaption>
+<p class="hint">L'écran de la vidéo est redessiné d'après une version récente de Packet Tracer (8.x) : il lui ressemble sans en être une capture, et un libellé peut changer selon ta version. La narration est une voix de synthèse. Mets la vidéo en pause à chaque geste et fais-le en même temps dans ton Packet Tracer.</p>
+</figure>
+
+<details class="pas-a-pas"><summary>Le pas à pas, clic par clic</summary>
+<div class="copie"><p class="lab">Avant de commencer</p>
+<p>Tu as déjà fait le TP de l'étape 1 : poser un appareil, brancher un câble droit, régler une adresse et ouvrir le <strong>CLI</strong> d'un équipement se font de la même façon. Les numéros des appareils (<code>Switch0</code>, <code>PC0</code>…) dépendent de l'ordre de pose ; ce pas-à-pas parle du « premier PC », du « deuxième PC », et ainsi de suite.</p>
+
+<p class="lab">Partie A · Poser et brancher</p>
+<ol>
+<li><strong>Network Devices</strong> › <strong>Switches</strong> : pose un <strong>2960</strong>. <strong>End Devices</strong> › <strong>End Devices</strong> : pose quatre <strong>PC</strong> en dessous.</li>
+<li><strong>Connections</strong> (l'éclair) › <strong>Copper Straight-Through</strong>. Branche le premier PC (<strong>FastEthernet0</strong>) sur le port <strong>FastEthernet0/1</strong> du switch, le deuxième sur <strong>FastEthernet0/2</strong>, le troisième sur <strong>FastEthernet0/3</strong>, le quatrième sur <strong>FastEthernet0/4</strong>.</li>
+<li>Attends le vert sur les voyants, ou clique sur <strong>Fast Forward Time</strong> dans la barre bleue du bas.</li>
+</ol>
+
+<p class="lab">Partie A · Les adresses</p>
+<ol>
+<li>Sur chaque PC : <strong>Desktop</strong> › <strong>IP Configuration</strong>, <strong>Static</strong>. Premier PC <code>192.168.10.10</code>, deuxième <code>192.168.10.11</code>, troisième <code>192.168.20.10</code>, quatrième <code>192.168.20.11</code>.</li>
+<li>Le masque <code>255.255.255.0</code> s'écrit tout seul en cliquant dans <strong>Subnet Mask</strong>. Laisse <strong>Default Gateway</strong> vide pour l'instant.</li>
+</ol>
+
+<p class="lab">Partie A · Les VLAN sur le switch</p>
+<ol>
+<li>Clique sur le switch, onglet <strong>CLI</strong>. S'il propose <em>Would you like to enter the initial configuration dialog?</em>, tape <code>no</code>, puis Entrée (une seconde Entrée affiche l'invite <code>Switch&gt;</code>).</li>
+<li>Tape :
+<div class="term">enable
+configure terminal
+vlan 10
+ name COMPTA
+vlan 20
+ name ETUDIANTS
+exit
+interface range FastEthernet0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+interface range FastEthernet0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+end
+show vlan brief</div></li>
+<li><strong>Ce que tu dois voir :</strong> dans <code>show vlan brief</code>, <code>Fa0/1, Fa0/2</code> sur la ligne du VLAN 10 COMPTA, <code>Fa0/3, Fa0/4</code> sur celle du VLAN 20 ETUDIANTS ; les autres ports restent dans <code>default</code> (VLAN 1).</li>
+<li>Depuis le premier PC (<strong>Desktop</strong> › <strong>Command Prompt</strong>) : <code>ping 192.168.10.11</code> répond, <code>ping 192.168.20.10</code> ne répond pas. C'est normal : autre VLAN, autre réseau, pas encore de routeur.</li>
+</ol>
+
+<p class="lab">Partie B · Le routeur sur un bâton</p>
+<ol>
+<li><strong>Network Devices</strong> › <strong>Routers</strong> : pose un <strong>2911</strong>. Câble droit du port <strong>GigabitEthernet0/1</strong> du switch vers le port <strong>GigabitEthernet0/0</strong> du routeur. Le voyant côté routeur reste rouge pour l'instant.</li>
+<li>Sur le switch, onglet <strong>CLI</strong> :
+<div class="term">enable
+configure terminal
+interface GigabitEthernet0/1
+ switchport mode trunk
+end
+show interfaces trunk   <span class="c"># Gig0/1 en mode trunk</span></div></li>
+<li>Sur le routeur, onglet <strong>CLI</strong> (réponds <code>no</code> au dialogue initial) :
+<div class="term">enable
+configure terminal
+interface GigabitEthernet0/0
+ no shutdown
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+end
+show ip interface brief   <span class="c"># Gig0/0.10 et Gig0/0.20 : up / up</span></div></li>
+<li>Sur chaque PC, <strong>IP Configuration</strong> › <strong>Default Gateway</strong> : <code>192.168.10.1</code> pour les deux premiers, <code>192.168.20.1</code> pour les deux autres.</li>
+<li>Depuis le premier PC : <code>ping 192.168.20.10</code>. La première réponse peut manquer (<em>Request timed out</em>) pendant que les tables ARP se remplissent : relance-le, il doit répondre.</li>
+</ol>
+
+<p class="lab">Partie B · Voir l'étiquette 802.1Q</p>
+<ol>
+<li>Passe en <strong>Simulation</strong> (bouton en bas à droite). Sous <strong>Event List Filters</strong>, <strong>Show All/None</strong> pour tout masquer, puis <strong>Edit Filters</strong> › onglet <strong>IPv4</strong> : coche <strong>ICMP</strong>.</li>
+<li>Relance <code>ping 192.168.20.10</code> et avance avec le <strong>troisième bouton</strong> des <strong>Play Controls</strong> (la flèche contre une barre).</li>
+<li>Quand l'enveloppe est sur le lien switch-routeur, clique dessus. Dans <strong>OSI Model</strong>, la couche 2 indique un en-tête 802.1Q (écrit <em>Dot1q</em> selon les versions) avec le numéro de VLAN : 10 à l'aller vers le routeur, 20 quand le routeur la renvoie vers le troisième PC. L'onglet <strong>Inbound PDU Details</strong> en donne le détail.</li>
+</ol>
+
+<p class="lab">Les erreurs fréquentes</p>
+<ul>
+<li><strong>Le ping entre VLAN échoue</strong> : vérifie le trunk (<code>show interfaces trunk</code> sur le switch), puis la passerelle du PC.</li>
+<li><strong>Une sous-interface reste <em>down</em></strong> : il manque <code>no shutdown</code> sur <code>GigabitEthernet0/0</code>, l'interface principale.</li>
+<li><strong>Un seul VLAN passe</strong> : le numéro après <code>encapsulation dot1Q</code> ne correspond pas au VLAN de la sous-interface.</li>
+<li><strong>Un PC du VLAN 10 n'en joint pas un autre du VLAN 10</strong> : un port est resté dans le VLAN 1 ; relis <code>show vlan brief</code>.</li>
+<li><strong>« % Invalid input »</strong> : la commande est tapée au mauvais niveau ; regarde l'invite (<code>Switch(config)#</code>, <code>Switch(config-if-range)#</code>…) et remonte avec <code>exit</code>.</li>
+</ul>
+</div></details>
+
+<div class="exo"><p class="exo-n">Partie A · Deux VLAN sur un switch · 20 min</p>
+<ol>
+<li>Un switch 2960 et quatre PC sur les ports Fa0/1 à Fa0/4. Adresses : <code>192.168.10.10</code> et <code>192.168.10.11</code> pour les deux premiers, <code>192.168.20.10</code> et <code>192.168.20.11</code> pour les deux autres, masque <code>/24</code>, sans passerelle.</li>
+<li>Créez les VLAN 10 (COMPTA) et 20 (ETUDIANTS), placez Fa0/1 et Fa0/2 dans le VLAN 10, Fa0/3 et Fa0/4 dans le VLAN 20. Vérifiez avec <code>show vlan brief</code>.</li>
+<li>Depuis le premier PC, pinguez <code>192.168.10.11</code>, puis <code>192.168.20.10</code>. Lequel répond, et pourquoi ?</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie B · Le routeur sur un bâton · 20 min</p>
+<ol>
+<li>Ajoutez un routeur 2911, relié par le port GigabitEthernet0/1 du switch à son port GigabitEthernet0/0. Mettez ce port du switch en trunk.</li>
+<li>Sur le routeur, créez les sous-interfaces <code>GigabitEthernet0/0.10</code> et <code>.20</code> comme dans le cours, et n'oubliez pas <code>no shutdown</code> sur <code>GigabitEthernet0/0</code>.</li>
+<li>Donnez à chaque PC la passerelle de son VLAN, puis refaites le ping vers <code>192.168.20.10</code>.</li>
+<li>En mode Simulation, filtre ICMP : ouvrez la trame sur le lien switch-routeur. Quel numéro de VLAN porte-t-elle à l'aller, et après le routeur ?</li>
+</ol></div>
+
+<div class="exo"><p class="exo-n">Partie C · Cassez-le · 5 min</p>
+<ol>
+<li>Sur le switch, remettez <code>GigabitEthernet0/1</code> en <code>switchport mode access</code>. Que devient le ping entre VLAN ?</li>
+<li>Remettez le trunk, puis tapez <code>encapsulation dot1Q 30</code> sur la sous-interface <code>.20</code>. Quel ping échoue ?</li>
+</ol>
+<details><summary>Ce que vous devez pouvoir expliquer</summary>
+<div class="copie"><p class="lab">Correction</p>
+<p><u>A.</u> Le ping vers <code>192.168.10.11</code> répond : même VLAN, même réseau. Celui vers <code>192.168.20.10</code> échoue : autre VLAN, autre réseau, et sans passerelle le PC ne sait pas où envoyer.</p>
+<p><u>B.4.</u> À l'aller, sur le lien vers le routeur, la trame porte le VLAN 10 ; le routeur la renvoie sur le même lien avec le VLAN 20, vers le PC de destination.</p>
+<p><u>C.1.</u> Le ping entre VLAN échoue : en accès, le lien ne transporte plus qu'un VLAN, sans étiquette, et le routeur ne reçoit plus les trames des deux VLAN sur leurs sous-interfaces.</p>
+<p><u>C.2.</u> Les pings vers le VLAN 20 échouent : la sous-interface attend des trames étiquetées 30, que personne n'envoie. Le VLAN 10, lui, marche toujours.</p></div></details></div>
+
+<div class="warn"><p><b>Ce qui sert au NAC.</b> Avec le 802.1X, le port d'accès ne reçoit pas un VLAN fixé à la main : c'est le serveur RADIUS qui l'indique au switch après l'authentification. Un employé va dans le VLAN de son service, une machine inconnue dans un VLAN de quarantaine. Tout ce que vous venez de faire à la main, le NAC le fera automatiquement.</p></div>
+
+<div class="fiche" data-bloc="general"><p class="lab">La fiche</p><dl>
+<dt>Le VLAN</dt><dd>Un groupe de ports qui forme son domaine de diffusion. Un VLAN = un réseau IP. Numéros 1 à 4094 ; VLAN 1 par défaut.</dd>
+<dt>Les ports</dt><dd>Accès : une machine, un VLAN, sans étiquette (<code>switchport mode access</code>, <code>switchport access vlan N</code>). Trunk : plusieurs VLAN, étiquetés (<code>switchport mode trunk</code>).</dd>
+<dt>802.1Q</dt><dd>Étiquette de 4 octets après la MAC source : TPID <code>0x8100</code>, priorité, DEI, VID sur 12 bits. Le VLAN natif passe sans étiquette.</dd>
+<dt>Entre VLAN</dt><dd>Un routeur : sous-interfaces <code>Gi0/0.N</code> avec <code>encapsulation dot1Q N</code>, ou un switch de couche 3. Chaque PC a la passerelle de son VLAN.</dd>
+<dt>Sécurité</dt><dd>Saut de VLAN par DTP ou double étiquetage. Parades : ports en accès, <code>switchport nonegotiate</code>, VLAN natif inutilisé, ports libres éteints dans un VLAN parking.</dd>
+</dl></div>
+</div></section>
+
 <section class="lesson" id="fil" data-min="12" data-bloc="general" data-part="Vue d'ensemble" data-title="Le fil conducteur" hidden>
 <header class="lhead"><p class="eyebrow">Vue d'ensemble · Étape 1 sur 18<span class="meta">12 min</span></p><h2>Le fil conducteur</h2></header>
 <div class="lbody">
@@ -1632,6 +1924,70 @@ SEQ.switch = (function(){
        '<text x="184" y="254" font-size="13" font-family="ui-monospace, Consolas, monospace" fill="var(--term-y)">show mac address-table</text>';
     if(!t.length) s+='<text x="184" y="278" font-size="13" font-family="ui-monospace, Consolas, monospace" fill="var(--term-fg)">(vide)</text>';
     t.forEach(function(l,k){ s+='<text x="184" y="'+(278+22*k)+'" font-size="13" font-family="ui-monospace, Consolas, monospace" fill="var(--term-fg)">'+l+'</text>'; });
+    return s+'</svg>';
+  }
+  return {steps:steps,draw:draw};
+})();
+
+SEQ.vlan = (function(){
+  var N={a:{x:80,y:222,n:"PC A",s:"VLAN 10",v:10},b:{x:250,y:222,n:"PC B",s:"VLAN 20",v:20},
+         c:{x:466,y:222,n:"PC C",s:"VLAN 10",v:10},d:{x:636,y:222,n:"PC D",s:"VLAN 20",v:20},
+         s1:{x:165,y:122,n:"Switch 1",s:""},s2:{x:551,y:122,n:"Switch 2",s:""},r:{x:358,y:30,n:"Routeur",s:".10.1 | .20.1"}};
+  var COL={10:'var(--c3)',20:'var(--c4)'};
+  var steps=[
+   {t:"Deux switchs, deux VLAN",d:"A et C sont dans le VLAN 10 (192.168.10.0/24), B et D dans le VLAN 20 (192.168.20.0/24). Les switchs sont reliés par un <b>trunk</b>, le routeur aussi."},
+   {t:"A envoie une diffusion",d:"Une question ARP part de A. Elle entre par un <b>port d'accès</b> du VLAN 10 : la trame n'a pas d'étiquette, A ne sait rien des VLAN."},
+   {t:"Le switch 1 la garde dans le VLAN 10",d:"Il l'envoie sur ses autres ports du VLAN 10 et sur le trunk, en ajoutant l'étiquette <b>802.1Q VLAN 10</b>. B, dans le VLAN 20, ne la reçoit pas."},
+   {t:"Le switch 2 lit l'étiquette",d:"VLAN 10 : il retire l'étiquette et n'envoie la trame qu'à C. D ne voit rien : le VLAN est un domaine de diffusion à lui seul."},
+   {t:"A veut joindre D",d:"192.168.20.11 n'est pas sur le réseau de A : A envoie sa trame à sa <b>passerelle</b> 192.168.10.1, la sous-interface .10 du routeur."},
+   {t:"Le routeur passe d'un VLAN à l'autre",d:"La trame arrive au routeur étiquetée VLAN 10. Il la fait ressortir, sur le même câble, étiquetée <b>VLAN 20</b> : c'est le routeur sur un bâton."},
+   {t:"Livraison dans le VLAN 20",d:"Le switch 1 envoie la trame sur le trunk, le switch 2 retire l'étiquette VLAN 20 et la livre à D. Le paquet IP n'a pas changé : 192.168.10.10 vers 192.168.20.11."}
+  ];
+  var arrows={1:[["a","s1",10,0]],2:[["s1","s2",10,1],["s1","r",10,1]],3:[["s2","c",10,0]],4:[["a","s1",10,0],["s1","r",10,1]],
+              5:[["r","s1",20,1]],6:[["s1","s2",20,1],["s2","d",20,0]]};
+  var trame={0:null,1:[0,10],2:[1,10],3:[0,10],4:[1,10],5:[1,20],6:[0,20]};
+  var mute={2:["b"],3:["d","b"]};
+  function box(k,on,off){ var b=N[k], w=(k==="r"?150:k[0]==="s"?150:118), col=b.v?COL[b.v]:'var(--line)';
+    return '<g opacity="'+(off?0.35:1)+'"><rect x="'+(b.x-w/2)+'" y="'+b.y+'" width="'+w+'" height="52" rx="6" fill="var(--surface)" stroke="'+(on?'var(--c1)':col)+'" stroke-width="'+(on?2.4:1.5)+'"/>'+
+      '<text x="'+b.x+'" y="'+(b.y+22)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+b.n+'</text>'+
+      (b.s?'<text x="'+b.x+'" y="'+(b.y+40)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+(b.v?col:'var(--muted)')+'">'+b.s+'</text>':'')+'</g>'; }
+  function bord(k,vers){ var b=N[k], o=N[vers];
+    if(o.y>b.y) return {x:b.x+(o.x-b.x)*0.12,y:b.y+52}; if(o.y<b.y) return {x:b.x+(o.x-b.x)*0.12,y:b.y};
+    return {x:b.x+(o.x>b.x?75:-75),y:b.y+26}; }
+  function draw(i){
+    var s='<svg viewBox="0 0 716 344" role="img" aria-label="Deux VLAN, un trunk 802.1Q et un routeur" style="width:100%;height:auto" font-family="Source Sans 3, sans-serif">'+
+      '<defs><marker id="v10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--c3)"/></marker>'+
+      '<marker id="v20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--c4)"/></marker></defs>';
+    // câbles
+    [["s1","a"],["s1","b"],["s2","c"],["s2","d"],["s1","s2"],["s1","r"]].forEach(function(l){
+      var p=bord(l[0],l[1]), q=bord(l[1],l[0]), trunk=(l[0]==="s1"&&(l[1]==="s2"||l[1]==="r"));
+      s+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="var(--line)" stroke-width="'+(trunk?5:2)+'"/>';
+      if(trunk) s+='<text x="'+((p.x+q.x)/2+(l[1]==="r"?-34:0))+'" y="'+((p.y+q.y)/2+(l[1]==="r"?0:-8))+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)">trunk</text>';
+    });
+    var on={}; (arrows[i]||[]).forEach(function(a){ on[a[0]]=1; on[a[1]]=1; });
+    var off={}; (mute[i]||[]).forEach(function(k){ off[k]=1; });
+    ["r","s1","s2","a","b","c","d"].forEach(function(k){ s+=box(k,!!on[k],!!off[k]); });
+    (arrows[i]||[]).forEach(function(a){
+      var p=bord(a[0],a[1]), q=bord(a[1],a[0]), col=COL[a[2]];
+      var dx=q.x-p.x, dy=q.y-p.y, L=Math.sqrt(dx*dx+dy*dy), ox=-dy/L*9, oy=dx/L*9;
+      s+='<line x1="'+(p.x+ox)+'" y1="'+(p.y+oy)+'" x2="'+(q.x+ox-dx/L*6)+'" y2="'+(q.y+oy-dy/L*6)+'" stroke="'+col+'" stroke-width="2.6"'+(a[3]?' stroke-dasharray="7 4"':'')+' marker-end="url(#v'+a[2]+')"/>';
+      if(a[3]) s+='<rect x="'+((p.x+q.x)/2+ox*2.6-26)+'" y="'+((p.y+q.y)/2+oy*2.6-10)+'" width="52" height="20" rx="4" fill="'+col+'"/>'+
+        '<text x="'+((p.x+q.x)/2+ox*2.6)+'" y="'+((p.y+q.y)/2+oy*2.6+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--surface)">VLAN '+a[2]+'</text>';
+    });
+    // la trame, champ par champ
+    var t=trame[i];
+    s+='<text x="40" y="324" font-size="12" font-weight="700" fill="var(--muted)">Trame</text>';
+    var champs=[["MAC dst",86],["MAC src",86]];
+    if(t&&t[0]) champs.push(["802.1Q · VLAN "+t[1],140]);
+    champs.push(["Type",60],["Données",120]);
+    var x=90;
+    champs.forEach(function(c){
+      var tag=c[0].indexOf("802.1Q")===0, col=tag?COL[t[1]]:'var(--line)';
+      s+='<rect x="'+x+'" y="306" width="'+c[1]+'" height="28" rx="3" fill="'+(tag?col:'var(--surface)')+'" stroke="'+col+'" stroke-width="1.5" opacity="'+(t?1:0.4)+'"/>'+
+         '<text x="'+(x+c[1]/2)+'" y="324" text-anchor="middle" font-size="11.5" font-weight="'+(tag?700:400)+'" fill="'+(tag?'var(--surface)':'var(--ink)')+'" opacity="'+(t?1:0.4)+'">'+c[0]+'</text>';
+      x+=c[1]+4;
+    });
+    if(t) s+='<text x="90" y="296" font-size="11.5" fill="var(--muted)">'+(t[0]?'Sur le trunk : la trame est étiquetée':'Sur un port d\'accès : la trame est sans étiquette')+'</text>';
     return s+'</svg>';
   }
   return {steps:steps,draw:draw};
